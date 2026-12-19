@@ -1,0 +1,4 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://liviamathias.com.br/sitemap.xml
