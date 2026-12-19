@@ -1,0 +1,78 @@
+/* Dra. Lívia Mathias: design tokens, version 2.0. Colours, type and spacing for the web. */
+:root {
+  /* the three colours (locked) */
+  --lm-green: #02302A;
+  --lm-red: #CF5F3D;
+  --lm-cream: #F7F3E9;
+  --lm-white: #FFFFFF;
+  /* supporting tones: screens of the two colours on cream */
+  --lm-green-70: #4C6A63;
+  --lm-green-45: #899B93;
+  --lm-green-30: #AEB8B0;
+  --lm-green-12: #DADCD2;
+  --lm-red-45: #E5B09C;
+  --lm-red-20: #EFD5C7;
+  --lm-red-text: #B25234;   /* error messages only */
+  --lm-sage: #8FB18C;       /* optional third, charts only */
+  /* roles */
+  --lm-bg: var(--lm-cream);
+  --lm-surface: var(--lm-white);
+  --lm-panel: var(--lm-green-12);
+  --lm-text: var(--lm-green);
+  --lm-text-soft: var(--lm-green-70);
+  --lm-line: var(--lm-green-30);
+  --lm-accent: var(--lm-red);  /* lines and shapes, never text */
+  /* type */
+  --lm-font: "Lora", Georgia, "Times New Roman", serif;
+  --lm-font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --lm-w-text: 400;
+  --lm-w-head: 500;
+  --lm-w-label: 600;
+  --lm-size-text: 1.125rem;
+  --lm-size-small: 0.9375rem;
+  --lm-size-label: 0.8125rem;
+  --lm-size-h1: clamp(2.125rem, 1.4rem + 3.2vw, 3.5rem);
+  --lm-size-h2: clamp(1.625rem, 1.45rem + 0.8vw, 1.875rem);
+  --lm-size-h3: 1.25rem;
+  --lm-leading: 1.6;
+  --lm-leading-head: 1.12;
+  --lm-measure: 34em;
+  /* space and shape */
+  --lm-space-1: 0.5rem;
+  --lm-space-2: 1rem;
+  --lm-space-3: 1.5rem;
+  --lm-space-4: 2.5rem;
+  --lm-space-5: 4rem;
+  --lm-space-6: 6.5rem;
+  --lm-radius: 4px;
+  --lm-hair: 1px;
+  --lm-page: 70rem;
+  /* the logo: clear space as a share of the sprig's height (2 H) */
+  --lm-logo-clear: 0.32;
+}
+
+body { margin: 0; background: var(--lm-bg); color: var(--lm-text); font: var(--lm-w-text) var(--lm-size-text)/var(--lm-leading) var(--lm-font); }
+h1, h2, h3 { font-weight: var(--lm-w-head); line-height: var(--lm-leading-head); margin: 0 0 var(--lm-space-2); }
+h1 { font-size: var(--lm-size-h1); }
+h2 { font-size: var(--lm-size-h2); font-weight: 500; line-height: 1.2; }
+h3 { font-size: var(--lm-size-h3); font-weight: 500; line-height: 1.3; }
+p, ul, ol { max-width: var(--lm-measure); margin: 0 0 var(--lm-space-2); }
+small, .lm-small { font-size: var(--lm-size-small); color: var(--lm-text-soft); }
+.lm-label { font-size: var(--lm-size-label); font-weight: var(--lm-w-label); letter-spacing: 0.14em; text-transform: uppercase; }
+a { color: var(--lm-text); text-decoration: underline; text-decoration-color: var(--lm-accent); text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2.5px; }
+:focus-visible { outline: 2px solid var(--lm-green); outline-offset: 3px; border-radius: 2px; }
+hr { border: 0; border-top: var(--lm-hair) solid var(--lm-line); margin: var(--lm-space-4) 0; }
+.lm-button { display: inline-block; padding: 0.8em 1.4em; border: 1.5px solid var(--lm-green); border-radius: var(--lm-radius); background: var(--lm-green); color: var(--lm-cream); font: 500 1.0625rem/1.2 var(--lm-font); text-decoration: none; cursor: pointer; }
+.lm-button:hover { background: #0B4038; border-color: #0B4038; }
+.lm-button--quiet { background: transparent; color: var(--lm-green); }
+.lm-button--quiet:hover { background: var(--lm-green-12); }
+.lm-field { display: block; width: 100%; padding: 0.7em 0.8em; border: 1px solid var(--lm-green-45); border-radius: var(--lm-radius); background: var(--lm-white); color: var(--lm-text); font: 400 1rem/1.4 var(--lm-font-ui); }
+.lm-field:focus-visible { border-color: var(--lm-green); }
+.lm-error { color: var(--lm-red-text); font-size: var(--lm-size-small); }
+.lm-panel { background: var(--lm-panel); border-radius: var(--lm-radius); padding: var(--lm-space-3); }
+.lm-dark { background: var(--lm-green); color: var(--lm-cream); }
+.lm-dark a { color: var(--lm-cream); }
+.lm-dark :focus-visible { outline-color: var(--lm-cream); }
+.lm-logo { display: inline-block; line-height: 0; }
+.lm-logo img { display: block; height: auto; }

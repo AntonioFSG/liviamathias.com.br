@@ -1,0 +1,1306 @@
+/* Dra. Lívia Mathias: home page and blog, draft 3 (6 Dec 2026).
+   Sits on tokens.css (brand kit v2.0, unchanged).
+   One 12-column grid for every band. Content starts at column 1, 5 or 8.
+   Phone first: columns from 45em (720px), the menu and the sticky header from 60.0625em (961px). */
+
+@font-face {
+  font-family: "Lora";
+  src: url("../fonts/Lora-VariableFont_wght.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lora";
+  src: url("../fonts/Lora-Italic-VariableFont_wght.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  /* the side margin; on a phone held sideways it clears the notch */
+  --gutter: max(clamp(1.25rem, 5vw, 3rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --gap: min(1rem, 4vw);  /* never so wide that the twelve columns' gaps alone overflow a narrow window with enlarged text */
+  --page: 76rem;
+  --col: calc((var(--page) - 11 * var(--gap)) / 12);
+  /* three gaps, no more */
+  --sp-s: 2.5rem;
+  --sp-m: 4.5rem;
+  --sp-l: 6.5rem;
+  /* type: small, text, large, section title (the display size lives with the opening) */
+  --t-small: 0.9375rem;
+  --t-text: 1.125rem;
+  --t-large: clamp(1.3125rem, 1.2rem + 0.35vw, 1.4375rem);
+  --t-h2: clamp(1.75rem, 1rem + 2vw, 2.5rem);
+  /* photographs cross the edge of their band */
+  --hang: 0px;
+  --rise: 2.5rem;
+  --head-h: 0px;          /* the sticky header's height; the script measures it */
+  --head-about: 6.375rem;   /* what stands above the opening: only used to size it to the first screen; the script measures it */
+  /* the floating button: its size, its distance from the corner, and the lane it travels in (its width, its margin and a little air).
+     --wa-inset is how far that lane reaches into the text column, so a block that must keep out of it gives up exactly that much */
+  --wa-size: min(4rem, 72px);   /* capped: with text enlarged to 200% it took a third of a phone's width */
+  --wa-off: 1rem;
+  --wa-right: max(var(--wa-off), env(safe-area-inset-right, 0px));
+  --wa-lane: calc(var(--wa-size) + var(--wa-right) + 0.75rem);
+  --edge: max(var(--gutter), (100vw - var(--page)) / 2);
+  --wa-inset: max(0px, var(--wa-lane) - var(--edge));
+  --green-lift: #0B4038;
+  /* Round 3 (client, 8 Dec 2026: "more graphic and visually interesting, with more colour and other elements"):
+     the kit's supporting tones become grounds, and the leaf of the logo becomes the site's shape. */
+  --sage: var(--lm-sage);
+  --sage-soft: #D3DCC8;   /* the sage at 35% on the cream */
+  --sea: #BECFB6;         /* the map's water: the sage at 55% on the cream (as in img/mapa-zona-sul.svg) */
+  --blush: var(--lm-red-20);
+  --peach: var(--lm-red-45);
+  --leaf-r: clamp(3rem, 11vw, 7rem);   /* the leaf corner of a photograph: two opposite corners round, two sharp, like the leaf */
+  --leaf-s: 2rem;                      /* the same on a tile */
+  --lift: 1rem;                        /* how far the colour shape stands out behind a photograph */
+  --z-photo: 1;
+  --z-head: 20;
+  --z-bar: 30;
+  --z-skip: 40;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (min-width: 45em) {
+  :root {
+    --gap: 1.5rem;
+    --sp-s: 4rem;
+    --sp-m: clamp(5rem, 9vw, 8rem);
+    --sp-l: clamp(7rem, 14vw, 13rem);
+    --hang: 4rem;
+    --rise: 4rem;
+    --lift: 1.5rem;
+    --wa-size: min(4.5rem, 80px);
+    --wa-off: 1.25rem;
+  }
+}
+@media (min-width: 60.0625em) {
+  :root { --head-about: 7.5rem; --hang: 7rem; --rise: 5rem; }
+}
+/* a very short window (a phone on its side, a page zoomed to 400%): the button takes less of it */
+@media (max-height: 22em) { :root { --wa-size: min(3.5rem, 64px); --wa-off: 0.75rem; } }
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+/* anchors and focused things land clear of the sticky header and of the floating button */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-block: calc(var(--wp-admin--admin-bar--height, 0px) + var(--head-h) + 1.5rem) calc(var(--wa-size) + 2rem); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { overflow-wrap: break-word; font-synthesis: none; -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; height: auto; }
+figure { margin: 0; }
+address { font-style: normal; }
+h1, h2, h3 { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+/* a heading starts at its capital line, not at the top of its line box (Lora at this leading: 0.206em, measured), so a
+   photograph, a box or a rule beside it starts level with its capitals */
+h2 { margin: -0.206em 0 1.25rem; font-size: var(--t-h2); line-height: 1.15; }
+h3 { margin: 0 0 0.375rem; font-size: var(--t-large); line-height: 1.3; }
+/* the underline follows the size of the text it sits under: 1px up to 18px text, growing to the kit's 1.5px from 27px
+   (the kit's fixed 1.5px read heavy under small text; client, 7 Dec 2026) */
+a { text-underline-offset: 0.3em; text-decoration-thickness: clamp(1px, 0.055em, 1.5px); }
+a:hover { text-decoration-thickness: clamp(1.75px, 0.1em, 2.5px); }
+/* headings never hyphenate (a word longer than its line breaks, by the rule on body); the fact labels may, on the narrowest phones */
+@media (max-width: 25em) {
+  dt { -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 9 4 4; }
+}
+
+.vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.large { max-width: 30em; font-size: var(--t-large); line-height: 1.45; }
+.small { font-size: var(--t-small); line-height: 1.6; }
+/* headings at Lora's lightest weight, 400 (the kit says 500): the client's steer of 6 Dec 2026, for the kit's next revision */
+h1, h2, h3 { font-weight: 400; }
+.tap { display: inline-flex; align-items: center; min-width: 2.75rem; min-height: 2.75rem; overflow-wrap: anywhere; }
+
+/* a small red dot: a placeholder, or something for Dra. Lívia to confirm (draft only) */
+.ph::after { content: ""; display: inline-block; width: 0.4em; height: 0.4em; margin-left: 0.35em; border-radius: 50%; background: var(--lm-red); vertical-align: 0.25em; }
+
+.skip { position: absolute; top: 0.75rem; left: var(--gutter); z-index: var(--z-skip); padding: 0.7em 1.1em; border-radius: var(--lm-radius); background: var(--lm-cream); color: var(--lm-green); font-weight: 500; text-decoration: none; transform: translateY(-300%); }
+.skip:focus { transform: none; outline: 2px solid var(--lm-cream); outline-offset: 3px; }
+
+/* ---------- the grid ---------- */
+.wrap { width: min(100% - 2 * var(--gutter), var(--page)); margin-inline: auto; }
+.g {
+  display: grid;
+  column-gap: var(--gap);
+  grid-template-columns:
+    minmax(calc(var(--gutter) - var(--gap)), 1fr)
+    repeat(12, minmax(0, var(--col)))
+    minmax(calc(var(--gutter) - var(--gap)), 1fr);
+}
+.g > * { grid-column: 2 / 14; min-width: 0; }
+@media (min-width: 45em) {
+  .c-head { grid-column: 2 / span 4; }
+  .c-body { grid-column: 6 / 14; }
+  /* a heading beside a text: the two first lines stand on one baseline */
+  :is(.abordagem, .atendimento) > :is(.c-head, .c-body) { align-self: baseline; }
+}
+
+/* ---------- buttons (the kit's, sized for touch) ---------- */
+.lm-button { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.6em 1.4em; font-size: var(--t-text); text-align: center; overflow-wrap: anywhere; transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
+.lm-button:active { transform: translateY(1px); }
+.lm-dark .lm-button { border-color: var(--lm-cream); background: var(--lm-cream); color: var(--lm-green); }
+.lm-dark .lm-button:hover { border-color: var(--lm-white); background: var(--lm-white); }
+.lm-dark .lm-button--quiet { border-color: var(--lm-cream); background: transparent; color: var(--lm-cream); }
+.lm-dark .lm-button--quiet:hover { border-color: var(--lm-cream); background: rgb(247 243 233 / 0.12); }
+
+
+/* ---------- header: in the flow, never over the photograph ----------
+   The menu is in the page twice: as a row, where the window is wide enough for it, and as a panel behind "Menu" everywhere else.
+   Where the row would not fit after all (a longer menu, larger text), the script marks the header is-compact and the panel takes over.
+   The row stands on the page's twelve columns, so that nothing in it almost lines up with what is below it: the logo on the
+   first, the second list of links on the eighth (the edge the opening photograph hangs from), the button at the right edge. */
+.site-head { position: relative; background: var(--lm-green); }
+.head-in { display: flex; align-items: center; gap: 0.25rem 0.75rem; padding-block: 0.625rem; }
+.site-head .lm-logo { flex: 0 1 auto; min-width: 0; margin-right: auto; }   /* it gives way only where the header has no room: a narrow phone with enlarged text */
+.site-head ul { margin: 0; padding: 0; max-width: none; list-style: none; }
+.nav-row, .head-cta { display: none; }
+.nav-row ul { display: flex; gap: 0 0.75rem; }
+.nav-row a { white-space: nowrap; min-width: 0; }
+/* the logo's name and the menu stand on one baseline: centred, the name sat 3.9px above the menu's words (measured);
+   each gives half */
+.site-head .lm-logo { translate: 0 0.122rem; }
+.nav-row, .head-cta, .nav-more summary { translate: 0 -0.122rem; }
+/* the logo's ink starts on the page's left edge (the picture carries 2px of air). Its size is set here, in px so that
+   larger text does not push the menu out: 81px tall on phones and tablets, 108px from 60em (client, 7 Dec 2026: the name and
+   the logo were too small in the header, they were 53px and 68px; 8 Dec 2026: larger still, they were 68px and 88px) */
+.site-head .lm-logo { margin-left: -2px; }
+.site-head .lm-logo img { width: 224px; max-width: 100%; height: auto; }
+/* 9 Dec 2026 (client: the name did not stand out and was hard to read): the header has its own cut of the short logo,
+   the kit's sprig with the name 1.3 times larger against it (_build/build_logo.py), and a little more width. The sprig
+   stays about as tall as it was (82px on phones, about 100px from tablets up); the name goes from about 19px to 25px on
+   phones and from about 25px to 32px on wide windows. The picture has no air around it, so no margin takes it back.
+   With this picture the name's baseline and the menu's words meet with 0.65px from each (measured), not 1.95px. */
+.site-head .lm-logo { margin-left: 0; translate: 0 0.04rem; }
+.nav-row, .head-cta, .nav-more summary { translate: 0 -0.04rem; }
+.site-head .lm-logo img { width: 280px; }
+/* 341px, not 340 (kit 3.1, the two-pixel rule, 9 Dec 2026): at 340 the sprig's box is 99.6px and a 2x screen would draw the
+   medium cut's line at 1.788 screen pixels, a hair under the rule's 1.79, so it would get the heavier small cut */
+@media (min-width: 45em) { .site-head .lm-logo img { width: 341px; } }
+/* the word "Menu" ends on the page's right edge, not its touch area */
+@media (max-width: 71.99em) { .nav-more { margin-right: -0.375rem; } }
+.nav-row a, .nav-more summary { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; padding-inline: 0.375rem; font-size: var(--t-small); font-weight: 500; }
+.nav-row a { text-decoration-color: transparent; }
+.nav-row a:hover, .nav-row a[aria-current] { text-decoration-color: var(--lm-accent); }
+.head-cta { min-height: 2.75rem; padding: 0.4em 1.2em; font-size: var(--t-small); }
+.nav-more summary { justify-content: center; list-style: none; cursor: pointer; -webkit-user-select: none; user-select: none; text-decoration: underline; text-decoration-color: var(--lm-accent); text-decoration-thickness: clamp(1px, 0.055em, 1.5px); text-underline-offset: 0.3em; }
+.nav-more summary::-webkit-details-marker { display: none; }
+.nav-more .when-open, .nav-more[open] .when-closed { display: none; }
+.nav-more[open] .when-open { display: inline; }
+.nav-more nav { position: absolute; top: 100%; left: 0; right: 0; z-index: var(--z-head); padding: 0.25rem 0 1.5rem; border-top: var(--lm-hair) solid var(--lm-green-70); border-bottom: var(--lm-hair) solid var(--lm-cream); background: var(--green-lift); box-shadow: 0 1.5rem 2.5rem rgb(0 0 0 / 0.35); }
+.nav-more nav ul { width: min(100% - 2 * var(--gutter), var(--page)); margin-inline: auto; }
+.nav-more nav li + li { border-top: var(--lm-hair) solid var(--lm-green-70); }
+.nav-more nav a { display: flex; align-items: center; min-height: 3.25rem; font-size: var(--t-text); text-decoration-color: transparent; }
+.nav-more nav a:hover, .nav-more nav a[aria-current] { text-decoration-color: var(--lm-accent); }
+@media (min-width: 60.0625em) {
+  .head-in { gap: 0.25rem 1.5rem; padding-block: 0.375rem; }
+  .site-head .lm-logo { margin-left: 0; }
+  /* at this size the new picture's name and the menu's words share a baseline as they stand (measured) */
+  .site-head .lm-logo { translate: none; }
+  .nav-row, .head-cta, .nav-more summary { translate: none; }
+  .head-cta { display: inline-flex; flex: none; }
+}
+/* the row of links stands beside the logo from 72em: with the larger logo (8 Dec 2026) it does not fit below that,
+   and the panel behind "Menu" serves until then (it was 64em) */
+/* where the menu row stands beside it, the logo keeps to its four columns and leaves 56px before the first word */
+@media (min-width: 72em) { .site-head .lm-logo img { width: clamp(302px, 29.5vw - 37px, 351px); } }
+@media (min-width: 72em) {
+  .site-head:not(.is-compact) .head-in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+  .site-head:not(.is-compact) .lm-logo { grid-column: 1 / span 4; grid-row: 1; justify-self: start; margin-right: 0; }
+  .site-head:not(.is-compact) .nav-row { display: grid; grid-template-columns: subgrid; grid-column: 4 / 13; grid-row: 1; min-width: 0; }
+  .site-head:not(.is-compact) .head-cta { grid-column: 11 / 13; grid-row: 1; justify-self: end; }
+  .site-head:not(.is-compact) .nav-more { display: none; }
+  /* The first list ends one column gap before the eighth column and the second starts on it: with the gap between links
+     equal to the column gap, the six read as one evenly spaced row. It is a link's text that stands on the column,
+     not its tap area, so each list gives up the link's side padding on that side. */
+  .nav-row .nav-a { grid-column: 1 / span 4; justify-content: flex-end; margin-right: -0.375rem; }
+  .nav-row .nav-b { grid-column: 5 / -1; margin-left: -0.375rem; }
+}
+@media (min-width: 75em) {
+  /* With room, the first list opens up to start on the fifth column, where the text of every page starts. Each list
+     runs from its column to the next list's (or the button's) and ends with an empty item, so the space after its
+     last link is the same as the space between its links. Where three columns cannot hold a list (larger text),
+     the script marks the header is-snug and the lists stay packed, as below 75em. */
+  .site-head:not(.is-snug) .nav-row :is(.nav-a, .nav-b) { justify-content: space-between; gap: 0; width: calc(100% + var(--gap)); margin-inline: -0.375rem 0; }
+  .site-head:not(.is-snug) .nav-row ul::after { content: ""; }
+  .site-head:not(.is-snug) .nav-row .nav-a { grid-column: 2 / span 3; }
+  .site-head:not(.is-snug) .nav-row .nav-b { grid-column: 5 / span 3; }
+}
+@media (min-width: 60.0625em) and (min-height: 30em) {
+  :root { --head-h: 7.5rem; }
+  /* signed in to WordPress, its black bar sits above the page: what is pinned starts under it (the bar gives its height) */
+  .site-head { position: sticky; top: var(--wp-admin--admin-bar--height, 0px); z-index: var(--z-head); }
+}
+
+/* ---------- the one action, floating at the bottom of every screen ----------
+   One mark, deep green with a cream edge, so it reads on the cream, the tint and the green alike.
+   It is always there (Dra. Lívia's steer, 7 Dec 2026): it never hides and never moves.
+   Its label opens beside it when pointed at or reached by keyboard; a touch reader gets the mark alone.
+   Because it never steps aside, the page steps aside for it: fields and the page's own buttons
+   keep out of its lane (see --wa-inset), with or without the script. */
+.wa-float {
+  position: fixed; right: var(--wa-right); bottom: max(var(--wa-off), env(safe-area-inset-bottom, 0px)); z-index: var(--z-bar);
+  display: block; width: var(--wa-size); height: var(--wa-size); border-radius: var(--lm-radius); color: var(--lm-cream);
+  font-size: var(--t-small); font-weight: 500; line-height: 1.2; text-decoration: none; white-space: nowrap;
+  filter: drop-shadow(0 0.4rem 0.6rem rgb(2 48 42 / 0.3));
+}
+.wa-mark { display: grid; place-items: center; width: 100%; height: 100%; border: 1.5px solid var(--lm-cream); border-radius: inherit; background: var(--lm-green); transition: background-color 0.2s; }
+.wa-mark svg { width: 47%; height: 47%; fill: currentColor; }
+.wa-label {
+  position: absolute; top: 50%; right: calc(100% + 0.75rem); translate: 0 -50%;
+  padding: 0.7em 1em; border: 1.5px solid var(--lm-cream); border-radius: var(--lm-radius); background: var(--lm-green);
+  opacity: 0; visibility: hidden; transform: translateX(0.5rem);
+  transition: opacity 0.2s, transform 0.3s var(--ease), visibility 0s 0.2s;
+}
+/* the pointer can cross from the mark to the label without losing it */
+.wa-label::after { content: ""; position: absolute; top: 0; left: 100%; width: 0.75rem; height: 100%; }
+.wa-float:focus-visible { outline: 2px solid var(--lm-green); outline-offset: 3px; box-shadow: 0 0 0 7px var(--lm-cream); }
+.wa-float:focus-visible:not(.is-quiet) .wa-label { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+@media (hover: hover) {
+  .wa-float:hover .wa-mark { background: var(--green-lift); }
+  .wa-float:hover:not(.is-quiet) .wa-label { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+}
+@media (prefers-reduced-motion: reduce) { .wa-label { transition: none; } }
+
+/* ---------- opening: a hard split, her face on the first screen ---------- */
+.opening { background: var(--lm-green); color: var(--lm-cream); }
+.opening-text { display: flex; flex-direction: column; padding-block: calc(1.75rem + var(--lift)) 2rem; }
+.opening-main { display: flex; flex: 1; flex-direction: column; justify-content: center; padding-bottom: 2rem; }
+.opening h1 { margin: 0 0 1.25rem; font-size: clamp(2rem, 10.2vw, 4.5rem); line-height: 1.05; letter-spacing: -0.015em; }
+.opening h1 span { display: block; }
+.opening .lede { margin: 0; max-width: 23em; font-size: var(--t-large); line-height: 1.45; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; margin: 1.75rem 0 0; max-width: none; }
+.actions a:not(.lm-button) { display: inline-flex; align-items: center; min-height: 2.75rem; }
+/* the identification line: one row (client, 8 Dec 2026; three items since her wording of the same day, "Médica
+   Psiquiatra"). The row is 28.2em long, so its size follows the width of the place it stands in (the line is its own
+   container), down to 10.5px; only under 337px (measured), or with enlarged text, may it break,
+   and then the CRM number takes the second row. Every item carries its own dot on its left and the line is cut at its left edge, so where it does
+   break a dot never opens or closes a row. */
+.reg { container-type: inline-size; margin: 0; max-width: none; overflow: hidden; line-height: 1.6; }
+.reg-in { display: block; margin-left: -0.9em; font-size: clamp(0.65625rem, (100vw - 2.5rem) / 28.8, var(--t-small)); font-size: clamp(0.65625rem, 100cqw / 28.8, var(--t-small)); }   /* the first size is for browsers without container units */
+.reg-i { position: relative; display: inline-block; padding-left: 0.9em; }
+.reg-i::before { content: "\00B7"; content: "\00B7" / ""; position: absolute; left: 0.32em; }
+/* the leaf's corners; and an icon in the line of the sprig */
+.folha { border-radius: var(--leaf-r) 0; }
+.ico { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.nb { white-space: nowrap; }
+/* on a phone the photograph runs edge to edge under the header and ends in one leaf corner, the red shape showing under it */
+.opening-photo { position: relative; z-index: var(--z-photo); grid-column: 1 / -1; order: -1; height: max(8rem, min(72vw, 46vh, 100vh - 28.25rem)); height: max(8rem, min(72vw, 46svh, 100svh - max(28.25rem, 20.4rem + 3.15 * clamp(2rem, 10.2vw, 4.5rem))));   /* the text under it grows with the headline (three lines of it), so the button stays on the first screen from 468 to 719px too; vh for browsers without svh */   /* 8 Dec 2026: the header grew with the logo, the photograph gives the height back */ overflow: hidden; border-radius: 0 0 var(--leaf-r) 0; background: var(--green-lift); color: var(--lm-cream); box-shadow: 0 var(--lift) 0 var(--lm-red); }
+.opening-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; }
+/* side by side from 45em, and on a phone held sideways (a wide, short window) */
+@media (min-width: 45em), (min-width: 30em) and (max-height: 30em) {
+  .opening { min-height: min(100vh - var(--head-about), 46rem); min-height: min(100svh - var(--head-about), 46rem); }
+  .opening-text { grid-column: 2 / span 7; grid-row: 1; padding-block: clamp(1.5rem, 5vh, 3.5rem) clamp(1.25rem, 3.5vh, 2.25rem); }
+  .opening h1 { margin-bottom: clamp(1rem, 3vh, 1.75rem); font-size: clamp(2.25rem, min(6.2vw, 11.5vh), 5.25rem); }
+  /* beside the text the photograph is a leaf: it stands inside the page, hangs into the band below and carries a red shape behind it */
+  .opening-photo { grid-column: 9 / 14; grid-row: 1; order: 0; height: auto; margin-block: clamp(1.5rem, 5vh, 3.5rem) calc(-1 * var(--hang)); border-radius: var(--leaf-r) 0; box-shadow: var(--lift) var(--lift) 0 var(--lm-red); }
+  .opening-photo img { object-position: 60% 12%; }
+}
+/* stacked (a phone held upright): the button fills the line, up to the floating button's lane */
+@media (max-width: 29.99em), (max-width: 44.99em) and (min-height: 30.01em) {
+  .opening .actions { margin-inline-end: var(--wa-inset); }
+  .opening .actions .lm-button { flex: 1 1 100%; padding-inline: 0.9em; }
+}
+@media (max-width: 44.99em) { .agendar-cta .lm-button, .autora .actions .lm-button { padding-inline: 0.9em; } }
+@media (max-width: 22.49em) {
+  .opening .actions .lm-button, .agendar-cta .lm-button, .autora .actions .lm-button { padding-inline: 0.4em; font-size: 1rem; }   /* narrower padding: the label keeps to one line at 320px (it took two); with enlarged text it may still wrap, and never widens the page */
+}
+/* the smallest phones (320 by 568): a little less air above the headline keeps the button on the first screen */
+@media (max-width: 44.99em) and (min-height: 30.01em) and (max-height: 37em) { .opening-text { padding-top: calc(1.25rem + var(--lift)); } }
+/* a short window: the type and the gaps give way, so the button stays on the first screen */
+@media (max-height: 30em) {
+  .head-in { padding-block: 0.35rem; }
+  .opening-text { padding-block: 1rem; }
+  .opening-main { padding-bottom: 1rem; }
+  .opening h1 { margin-bottom: 0.75rem; font-size: clamp(1.75rem, min(6.2vw, 10vh), 5.25rem); }
+  .opening .lede { font-size: var(--t-text); }
+  .opening .actions { margin-top: 1rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .opening-photo img { animation: settle 1.4s var(--ease) both; }
+  @keyframes settle { from { transform: scale(1.045); } }
+  /* the one moment of the page: the red shape comes out from behind the photograph */
+  .opening-photo { animation: lift 1.2s var(--ease) 0.2s both; }
+  @keyframes lift { from { box-shadow: 0 0 0 var(--lm-red); } }
+}
+
+/* one grade for every photograph: shadows fall to the brand green, lights to the cream */
+.graded { position: relative; isolation: isolate; }
+.graded::before, .graded::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.graded::before { background: var(--lm-cream); mix-blend-mode: multiply; }
+.graded::after { background: var(--lm-green); mix-blend-mode: lighten; }
+@media (forced-colors: active) { .graded::before, .graded::after { display: none; } .qa summary::after, .pino::before { forced-color-adjust: none; } }
+
+/* ---------- the plain facts, straight after the opening: a sage band, the photograph hanging into it ---------- */
+.facts { padding-block: var(--sp-s); background: var(--sage); }
+.fatos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem var(--gap); margin: 0; }
+.fatos > div { position: relative; min-width: 0; min-height: 3rem; padding-left: 4rem; }
+.fatos dt, .fatos dd { overflow-wrap: anywhere; }
+.fatos dt { font-size: var(--t-large); line-height: 1.3; }
+.fatos dd { margin: 0.125rem 0 0; max-width: 22em; }
+.fatos dd a { text-decoration-color: currentColor; }
+.fatos .ico { position: absolute; left: 0; top: 0; width: 3rem; height: 3rem; padding: 0.75rem; border-radius: 50%; background: var(--lm-cream); }
+@media (min-width: 45em) {
+  /* beside the hanging photograph, on the opening text's seven columns */
+  .fatos { grid-column: 2 / span 7; }
+}
+@media (min-width: 60.0625em) {
+  .fatos { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2.25rem; }
+}
+/* the list of a section's facts (the first appointment): label and answer */
+.pairs { display: grid; row-gap: 1.25rem; margin: 0; }
+.pairs > div { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 0.125rem; }   /* never wider than the page: at 320 px with text doubled a long word used to push it out */
+.pairs dt, .pairs dd { overflow-wrap: anywhere; }
+.pairs dt { font-size: var(--t-large); font-weight: 400; line-height: 1.3; }
+.pairs dd { margin: 0; max-width: 26em; }
+.pairs dd a { text-decoration-color: currentColor; }
+@media (min-width: 45em) {
+  .pairs > div { column-gap: var(--gap); align-items: baseline; }
+  .primeira .pairs > div { grid-template-columns: calc((100% + var(--gap)) * 3 / 7 - var(--gap)) minmax(0, 1fr); }
+}
+@media (min-width: 60.0625em) {
+  .primeira .pairs > div { grid-template-columns: calc((100% + var(--gap)) * 4 / 7 - var(--gap)) minmax(0, 1fr); }
+}
+
+/* ---------- abordagem: her three principles beside a second consultation photograph ---------- */
+.abordagem { padding-block: var(--sp-m); }
+.abordagem .large { margin-bottom: 0; }
+/* the colour shape stands out on the photograph's two light sides (the window), so its edge never melts into the page */
+.abordagem-photo { position: relative; z-index: var(--z-photo); aspect-ratio: 3 / 2; margin: calc(var(--sp-s) + var(--lift)) var(--lift) 0 0; overflow: hidden; background: var(--sage-soft); box-shadow: var(--lift) calc(-1 * var(--lift)) 0 var(--peach); }
+.abordagem-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 30%; }
+.pilares { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-top: 2.25rem; }   /* minmax: with enlarged text a long word no longer widens the page */
+.pilar { position: relative; padding-left: 2.5rem; }
+.pilar::before { content: ""; position: absolute; left: 0.25rem; top: 0.05rem; width: 1.125rem; aspect-ratio: 302.6 / 630; background: url("../art/folha.svg") center / contain no-repeat; }
+.pilar h3 { margin: 0 0 0.25rem; font-size: 1.5rem; font-style: italic; line-height: 1.25; overflow-wrap: anywhere; }
+.pilar p { margin: 0; max-width: 24em; }
+@media (min-width: 45em) {
+  .abordagem-photo { grid-column: 2 / span 6; grid-row: 2; align-self: stretch; margin-right: 0; aspect-ratio: auto; min-height: 16rem; }
+  .abordagem-photo img { object-position: 58% 30%; }
+  .pilares { grid-column: 9 / 14; grid-row: 2; align-self: center; margin-top: calc(var(--sp-s) + var(--lift)); }
+}
+@media (min-width: 60.0625em) {
+  .abordagem-photo { grid-column: 2 / span 7; align-self: start; aspect-ratio: 3 / 2; min-height: 0; }
+  .abordagem-photo img { object-position: 60% 30%; }
+  .pilares { grid-column: 10 / 14; }
+}
+
+/* ---------- avaliações: what patients wrote on Doctoralia, under the approach they speak of ---------- */
+/* Read once a day from her public profile (theme: inc/reviews.php). A row that scrolls sideways. On a phone it starts on
+   the page's left line and runs off the right edge of the window, so the next review shows a little and invites the swipe.
+   From 45em, where the two arrow buttons are, it stops on the page's right line like every other block (user, 9 Dec 2026)
+   and holds whole reviews only, the page's own columns: two across, three from 60em, four from 75em; the arrows bring the
+   next ones in. A long review takes two. The section is its own container so that a column can be measured from the
+   window as the grid measures it (100cqw: the window without its scroll bar). */
+.vozes { container-type: inline-size; padding-block: var(--sp-m); background: var(--blush); }
+.vozes-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 0 var(--gap); }
+.vozes-head h2 { margin-bottom: 0.125rem; }
+.vozes-head p { margin: 0; }
+.vozes-head a { text-decoration-color: currentColor; }
+.vozes-nav { display: none; }
+.vozes-nav button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: var(--lm-hair) solid var(--lm-green); border-radius: var(--lm-radius); background: transparent; color: var(--lm-green); cursor: pointer; transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
+.vozes-nav button[aria-disabled="true"] { border-color: rgb(2 48 42 / 0.3); color: rgb(2 48 42 / 0.35); cursor: default; }
+.vozes-scroll {
+  --vz-page: min(100cqw - 2 * var(--gutter), var(--page));   /* the twelve columns together */
+  --vz-side: calc((100cqw - var(--vz-page)) / 2);            /* the margin beside them */
+  --vz-card: min(17.75rem, var(--vz-page) - 2.5rem);
+  grid-column: 2 / -1;
+  margin: 1.25rem 0 0 -0.5rem; padding-left: 0.5rem;
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-left: 0.5rem;
+}
+.vozes-list { display: flex; gap: var(--gap); margin: 0; padding: 0; max-width: none; list-style: none; }
+.vozes-list::after { content: ""; flex: 0 0 max(0px, var(--vz-side) - var(--gap)); }   /* the last review can come to rest inside the page */
+/* each review a cream leaf on the blush band, under one red quotation mark */
+.voz { display: flex; flex: none; flex-direction: column; width: 17.75rem; max-width: 78vw; padding: 1.25rem 1.5rem 1.125rem; border-radius: var(--leaf-s) 0; background: var(--lm-cream); scroll-snap-align: start; }
+@supports (width: 1cqw) { .voz { width: var(--vz-card); max-width: none; } }
+.voz blockquote { flex: 1; margin: 0; }
+/* a short review is set larger, as a quotation, so the cards of a row differ in voice and not in emptiness */
+.voz.voz-curta blockquote p { font-size: var(--t-large); font-style: italic; line-height: 1.4; }
+/* on a phone a long review would make every card of the row as tall as itself: the script shows its first six
+   lines and a button opens the rest. Without the script the whole text shows. */
+.voz.is-cut blockquote p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; overflow: hidden; }
+.voz-mais { align-self: flex-start; min-height: 2.75rem; margin: 0.125rem 0 -0.625rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--t-small); text-decoration: underline; text-decoration-color: var(--lm-accent); text-decoration-thickness: clamp(1px, 0.055em, 1.5px); text-underline-offset: 0.3em; cursor: pointer; }
+.voz-mais:hover { text-decoration-thickness: clamp(1.75px, 0.1em, 2.5px); }
+.voz-mais[hidden] { display: none; }
+.voz blockquote::before { content: "\201C"; display: block; height: 0.55em; font-size: 3.25rem; line-height: 1; color: var(--lm-red); }
+.voz blockquote p { margin: 0; font-size: var(--t-small); line-height: 1.6; overflow-wrap: anywhere; }
+.voz-meta { margin: 0.75rem 0 0; font-size: var(--t-small); line-height: 1.6; color: var(--lm-text-soft); }
+@media (hover: hover) { .vozes-nav button:not([aria-disabled="true"]):hover { background: var(--lm-green); color: var(--lm-cream); } }
+@media (min-width: 45em) {
+  .vozes-nav:not([hidden]) { display: flex; gap: 0.5rem; }
+  .vozes-scroll { --vz-card: calc((var(--vz-page) + var(--gap)) * 6 / 12 - var(--gap)); grid-column: 2 / 14; margin-top: 1.5rem; }
+  .vozes-list::after { content: none; }   /* the row ends on the page's line, so the last review rests there without help */
+  .vozes.has-end .vozes-list::after { content: ""; flex: 0 0 var(--vz-end, 0px); }   /* unless the last page is short: the script makes its room */
+  .voz-longa { width: 36.5rem; }   /* a long review takes two columns, so that it does not make the whole row tall */
+  @supports (width: 1cqw) { .voz-longa { width: calc(2 * var(--vz-card) + var(--gap)); } }
+  .voz-longa blockquote p { max-width: 36em; }
+  .vozes.has-nav .vozes-scroll { scrollbar-width: none; }   /* the two buttons stand in for the bar; without them the bar stays */
+  .vozes.has-nav .vozes-scroll::-webkit-scrollbar { display: none; }
+}
+@media (min-width: 60.0625em) { .vozes-scroll { --vz-card: calc((var(--vz-page) + var(--gap)) * 4 / 12 - var(--gap)); } }
+@media (min-width: 75em) { .vozes-scroll { --vz-card: calc((var(--vz-page) + var(--gap)) * 3 / 12 - var(--gap)); } }
+@media (prefers-reduced-motion: reduce) { .vozes-nav button { transition: none; } }
+
+/* ---------- sobre: inside the room ---------- */
+.sobre { padding-block: var(--sp-m); scroll-margin-top: var(--rise); }
+.sobre h2 { margin-bottom: 1.75rem; }
+.sobre-text > p { max-width: var(--lm-measure); }
+.sobre-text > p:last-child { margin-bottom: 0; }
+.sobre .statement { margin: 0 0 1.75rem; max-width: 19em; font-size: clamp(1.625rem, 1.1rem + 2.2vw, 2.625rem); font-style: italic; line-height: 1.2; text-wrap: balance; }
+.sobre-photo { position: relative; z-index: var(--z-photo); order: -1; width: min(100% - var(--lift), 24rem); margin: calc(-1 * (var(--sp-m) + var(--rise))) 0 calc(var(--sp-s) + var(--lift)) var(--lift); overflow: hidden; background: var(--green-lift); color: var(--lm-cream); box-shadow: calc(-1 * var(--lift)) var(--lift) 0 var(--sage); }
+.sobre-photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 12%; }
+@media (min-width: 45em) {
+  .sobre-text { grid-column: 6 / 14; grid-row: 1; }
+  .sobre-photo { grid-column: 2 / span 4; grid-row: 1; order: 0; align-self: start; width: auto; margin-bottom: 0; margin-left: 0; }
+  .sobre-photo img { aspect-ratio: 2 / 3; }
+}
+
+/* ---------- atendimento: the map, then a tile for each way to be seen ---------- */
+.atendimento { padding-block: var(--sp-m); }
+.places { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); margin-top: 2rem; }
+.place { display: flex; flex-direction: column; min-width: 0; padding: 1.5rem 1.5rem 0.625rem; border-radius: var(--leaf-s) 0; background: var(--blush); }
+.place h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 0 0 0.75rem; font-size: 1.5rem; line-height: 1.25; overflow-wrap: anywhere; }
+.place .ico { flex: none; width: 2.5rem; height: 2.5rem; padding: 0.5625rem; border-radius: 50%; background: var(--lm-cream); color: var(--lm-green); }
+.place p, .place address { margin: 0; max-width: 24em; }
+.place .taps { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: auto; padding-top: 0.375rem; }
+.place a { text-decoration-color: currentColor; }
+.place--online { background: var(--sage-soft); }
+.place--en { padding-bottom: 1.5rem; background: var(--lm-green); color: var(--lm-cream); }
+.place--en p + p { margin-top: 0.75rem; }
+.place--en a { text-decoration-color: var(--lm-accent); }
+.note { margin: 2rem 0 0; max-width: 38em; }
+@media (min-width: 45em) {
+  .places { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .place--en { grid-column: 1 / -1; flex-direction: row; gap: var(--gap); padding-block: 1.75rem; }
+  .place--en h3 { flex: 0 0 calc((100% + var(--gap)) / 3 - var(--gap) - 1.5rem); margin: 0; }
+  .place-text { display: grid; flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+  .place--en p + p { margin-top: 0; }
+}
+
+/* ---------- the map of the two offices ----------
+   The picture (img/mapa-zona-sul.svg, drawn by _build/build_map.py from OpenStreetMap data) holds shapes only: the sea in
+   the tinted bands' green, the land in the page's cream, the streets as hairlines. The names and the two pins are text and
+   links over it, placed by percentages, so they keep the page's type at every size. The pins are the only red. */
+/* a row of its own in the section: as wide as the section's contents, heading edge to button edge
+   (on a phone, where the sections above run edge to edge, so does the map) */
+.mapa { margin: 2.5rem 0 0; }
+/* the frame shows a window of the drawing: all of it on a phone; from a tablet up a 16:9 band of it, both offices
+   and the two shores in view (--a: where the window starts, --f: how much of the drawing's height it shows) */
+.mapa-in { --a: 0; --f: 1; position: relative; overflow: hidden; background: var(--sea); container-type: inline-size; }
+.mapa img { display: block; width: 100%; height: auto; margin-top: calc(var(--a) * -75%); }
+.mapa ul { margin: 0; padding: 0; max-width: none; list-style: none; }
+.mapa li, .pino { position: absolute; left: var(--x); top: calc((var(--y) - var(--a) * 100%) / var(--f)); }
+/* a name knocks out the lines under it, as on a printed map */
+.mapa li, .pino-t { white-space: nowrap; text-shadow: 0 0 2px var(--lm-cream), 0 0 2px var(--lm-cream), 0 0 3px var(--lm-cream), 0 0 3px var(--lm-cream), 0 0 5px var(--lm-cream), 0 0 5px var(--lm-cream); }
+/* with enlarged text on a small phone the names stop growing where they would outgrow the map: under 20rem of width
+   they keep the proportions they have on a 320px map at the usual text size (the cqw values are 12, 13 and 16px of 320) */
+.mapa li { transform: translate(-50%, -50%); font-size: min(0.75rem, 3.75vw); font-size: min(0.75rem, 3.75cqw); font-style: italic; line-height: 1.2; color: var(--lm-text-soft); pointer-events: none; }
+.mapa li.agua { color: var(--lm-green); letter-spacing: 0.06em; text-shadow: none; }
+/* a pin: a touch area of 44px centred on the place, the dot in its middle, the name to its left */
+.pino { width: 2.75rem; height: 2.75rem; margin: -1.375rem 0 0 -1.375rem; text-decoration: none; }
+.pino::before { content: ""; position: absolute; left: 50%; top: 50%; width: 0.75rem; height: 0.75rem; margin: -0.375rem; border-radius: 50%; background: var(--lm-red); box-shadow: 0 0 0 3px var(--lm-cream), 0 0 0 4px var(--lm-green); transition: transform 0.2s; }
+.pino:hover::before { transform: scale(1.25); }
+.pino-t { position: absolute; right: calc(50% + 0.875rem); top: 50%; transform: translateY(-50%); text-align: right; font-size: min(0.8125rem, 4.0625vw); font-size: min(0.8125rem, 4.0625cqw); line-height: 1.2; }
+.pino-t b { display: block; font-size: min(1rem, 5vw); font-size: min(1rem, 5cqw); font-weight: 500; }
+.mapa figcaption { margin-top: 0.25rem; font-size: 0.75rem; line-height: 1.5; color: var(--lm-text-soft); }
+.mapa figcaption a { display: inline-block; padding-block: 0.5em; color: inherit; text-decoration-color: currentColor; }
+.atendimento .c-body > .large:last-child { margin-bottom: 0; }
+@media (max-width: 44.99em) {
+  .mapa { grid-column: 1 / -1; }
+  .mapa figcaption { padding-inline: var(--gutter); }
+}
+@media (min-width: 45em) {
+  .atendimento > .c-head { margin-bottom: 0; }   /* beside the text: the row ends where the lower of the two ends */
+  .mapa-in { --a: 0.105; --f: 0.75; aspect-ratio: 16 / 9; border-radius: var(--leaf-r) 0; }
+  .mapa li.n { display: none; }   /* north of the window */
+  .mapa li { font-size: 0.8125rem; }
+  .pino-t { font-size: 0.875rem; }
+  .pino-t b { font-size: 1.125rem; }
+}
+/* a small map (a phone, a tablet's narrow column) carries the main names only */
+@container (max-width: 36rem) { .mapa li.x { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pino::before { transition: none; } }
+
+/* ---------- first appointment: opens the tinted booking band, the facts beside the consultation ---------- */
+
+.primeira { padding-top: var(--sp-m); background: var(--sage-soft); }
+.primeira h2 { margin-bottom: 1.5rem; }
+.primeira .pairs { row-gap: 0; border-bottom: var(--lm-hair) solid rgb(2 48 42 / 0.28); }
+.primeira .pairs > div { padding-block: 0.875rem; border-top: var(--lm-hair) solid rgb(2 48 42 / 0.28); }
+.after { margin: 1.25rem 0 0; }
+.after a { text-decoration-color: currentColor; }
+.primeira-photo { position: relative; z-index: var(--z-photo); aspect-ratio: 4 / 3; margin: calc(var(--sp-s) - 1rem) var(--lift) 0 0; overflow: hidden; background: var(--lm-cream); box-shadow: var(--lift) var(--lift) 0 var(--lm-green); }
+.primeira-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 14% 25%; }
+@media (max-width: 44.99em) { .primeira { padding-bottom: calc(var(--sp-s) + var(--lift)); } }
+@media (min-width: 45em) {
+  .primeira-text { grid-column: 2 / span 7; grid-row: 1; padding-bottom: var(--sp-s); }
+  .primeira-photo { grid-column: 9 / 14; grid-row: 1; aspect-ratio: auto; margin: 0 0 calc(-1 * var(--rise)); }
+}
+
+/* ---------- agendar: the one action, large, on the peach band, the leaf beside it ---------- */
+.agendar { position: relative; overflow: hidden; padding-block: var(--sp-m); background: var(--peach); }
+.agendar-main { position: relative; z-index: 1; }
+.agendar h2 { margin-bottom: 1.25rem; font-size: clamp(2.25rem, 1.3rem + 4.2vw, 4.25rem); line-height: 1.05; letter-spacing: -0.015em; }
+/* on a page that opens with a title band (the three service pages) it is a section heading, a step under the page's
+   own title: it stood above it at every width (68px against 54px at 1440, 37px against 31px on a 390px phone) */
+.post-open ~ .agendar h2 { font-size: var(--t-h2); line-height: 1.15; letter-spacing: 0; }
+.agendar-main > p { max-width: 24em; }
+.agendar-main a:not(.lm-button) { text-decoration-color: currentColor; }
+.agendar-cta { margin: 1.75rem 0 0; }
+.agendar-cta .lm-button { display: flex; }
+.agendar::before, .agendar::after { content: ""; position: absolute; aspect-ratio: 302.6 / 630; background: center / contain no-repeat; pointer-events: none; }
+.agendar::before { right: 1.5rem; top: 1.25rem; height: 7.5rem; background-image: url("../art/folha.svg"); rotate: 38deg; }
+.agendar::after { display: none; }
+@media (max-width: 44.99em) { .agendar { padding-top: calc(var(--sp-m) + 3.5rem); } }
+@media (min-width: 45em) {
+  .agendar { padding-top: max(var(--sp-m), calc(var(--rise) + var(--lift) + 3rem)); }
+  .agendar-main { grid-column: 2 / span 7; }
+  .agendar-cta .lm-button { display: inline-flex; }
+  .agendar::before { right: max(var(--gutter) + 6rem, 50% - 26rem); top: auto; bottom: -5.5rem; height: min(26rem, 44vw); rotate: 34deg; }
+  .agendar::after { display: block; right: max(var(--gutter), 50% - 37rem); bottom: 4.5rem; height: min(9rem, 15vw); background-image: url("../art/folha-cs.svg"); rotate: -26deg; }
+}
+
+.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.form h3 { margin: 0; }
+.form > .small { margin: -0.75rem 0 0; max-width: none; }
+.field { display: grid; gap: 0.375rem; }
+.field label { font-size: var(--t-small); font-weight: 600; line-height: 1.4; }
+.req { font-weight: 400; }
+.hint { margin: 0; max-width: none; }
+.lm-field { min-height: 3rem; border-color: var(--lm-green-70); }
+textarea.lm-field { min-height: 8.5rem; resize: vertical; }
+.lm-field:focus-visible { outline: 2px solid var(--lm-green); outline-offset: 2px; }
+/* on the tint band the red line alone is 2.83:1, so the edge stays green and the red sits inside, against the white */
+.lm-field[aria-invalid="true"] { border-color: var(--lm-green); box-shadow: inset 0 0 0 2px var(--lm-red); }
+.field-error { margin: 0; max-width: none; font-size: var(--t-small); font-weight: 600; line-height: 1.4; }
+.check { grid-template-columns: auto minmax(0, 1fr); column-gap: 0.75rem; align-items: start; }
+.check input { width: 1.5rem; height: 1.5rem; margin: 0.05rem 0 0; accent-color: var(--lm-green); }
+.check input[aria-invalid="true"] { outline: 2px solid var(--lm-red); outline-offset: 2px; box-shadow: 0 0 0 2px var(--lm-white); }
+.check label { font-weight: 400; }
+.check .field-error { grid-column: 1 / -1; }
+.form .lm-button { justify-self: start; }
+.form-status { margin: 0; max-width: none; font-weight: 500; }
+/* empty, it stays in the page (a status that appears from nothing is not always read out) and takes no room */
+.form-status:empty { margin-top: -1.25rem; }
+
+/* ---------- textos: the three newest, in the blog's own list ---------- */
+/* ---------- questions: one short answer each, closed until asked for (the text is in the page either way) ---------- */
+.faq { position: relative; padding-block: var(--sp-m) 0; }
+/* under the title, where the column stood empty: the leaf */
+@media (min-width: 45em) {
+  .faq::before { content: ""; position: absolute; left: calc(var(--edge) + 1.75rem); top: calc(var(--sp-m) + 8.5rem); height: 9rem; aspect-ratio: 302.6 / 630; background: url("../art/folha-sr.svg") center / contain no-repeat; rotate: 26deg; pointer-events: none; }
+}
+@media (min-width: 60.0625em) { .faq::before { left: calc(var(--edge) + 2.5rem); top: calc(var(--sp-m) + 9.5rem); height: 12rem; } }
+.faq-list { max-width: 44rem; border-bottom: var(--lm-hair) solid var(--lm-line); }
+/* beside its title, the list ends on a column (the eleventh), not at a measure that falls a few px past one */
+@media (min-width: 60.0625em) { .faq-list { grid-column: 6 / 13; max-width: none; } }
+.qa { border-top: var(--lm-hair) solid var(--lm-line); }
+.qa summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 3.75rem; padding-block: 0.9rem; list-style: none; cursor: pointer; }
+.qa summary::-webkit-details-marker { display: none; }
+.qa summary h3 { min-width: 0; margin: 0; font-size: var(--t-text); line-height: 1.35; text-wrap: balance; overflow-wrap: anywhere; }   /* may shrink beside the plus: with text at 200% on a 320px phone a long word widened the page */
+/* a plus that becomes a minus: two hairlines, the upright one folds away when the answer is open */
+.qa summary::after { content: ""; flex: none; width: 0.875rem; height: 0.875rem; background:
+    linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat; transition: transform 0.2s; }
+.qa[open] summary::after { background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat; }
+.qa summary:hover h3 { text-decoration: underline; text-decoration-color: var(--lm-accent); text-decoration-thickness: clamp(1px, 0.055em, 1.5px); text-underline-offset: 0.3em; }
+.qa summary:focus-visible { outline: 2px solid var(--lm-green); outline-offset: 2px; }
+.qa > p { margin: 0; max-width: 36em; padding-bottom: 1.5rem; }
+.qa a { text-decoration-color: currentColor; }
+.qa a[href^="tel:"] { text-decoration-color: var(--lm-accent); }
+.qa a[href^="mailto:"] { overflow-wrap: anywhere; }
+
+/* the three newest as cards: each under a cover drawn from the leaf (six covers, art/capa-N.svg) */
+.textos { padding-block: var(--sp-m); }
+.textos .c-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 2rem; grid-column: 2 / 14; }
+.textos .c-head h2 { margin-bottom: 0.5rem; }
+.textos .c-head p { margin: 0; }
+.textos .entries { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem var(--gap); grid-column: 2 / 14; margin-top: 1.25rem; }
+.textos .entry { display: block; grid-column: auto; padding: 0; border: 0; }
+.textos .entry::before { content: ""; display: block; aspect-ratio: 4 / 3; margin-bottom: 1.125rem; border-radius: var(--leaf-s) 0; background: var(--capa) center / cover no-repeat; }
+@media (max-width: 44.99em) { .textos .entry::before { aspect-ratio: 16 / 9; } }
+/* a text keeps one cover wherever it is listed (it took the cover of its place in each list, so the same text changed
+   colour between the home page, the blog and "Continue lendo"). The class is written with the text: its rank by date,
+   oldest first, so it stays when newer texts arrive, and neighbours by date never share a cover */
+.entry { --capa: url("../art/capa-1.svg"); }
+.entry.capa-2 { --capa: url("../art/capa-2.svg"); }
+.entry.capa-3 { --capa: url("../art/capa-3.svg"); }
+.entry.capa-4 { --capa: url("../art/capa-4.svg"); }
+.entry.capa-5 { --capa: url("../art/capa-5.svg"); }
+.entry.capa-6 { --capa: url("../art/capa-6.svg"); }
+.textos .entry h3 { margin-top: 0; font-size: clamp(1.25rem, 1rem + 0.9vw, 1.5rem); }
+/* tablet upright: the newest across the row, its cover beside its words, and the other two under it on the two halves
+   (three across made cards 214px wide at 768, with about 25 letters to a line) */
+@media (min-width: 45em) and (max-width: 60em) {
+  .textos .entries { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .textos .entry::before { aspect-ratio: 3 / 2; }
+  .textos .entry:first-child { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; grid-template-rows: auto 1fr; }
+  .textos .entry:first-child::before { grid-column: 1; grid-row: 1 / span 2; margin-bottom: 0; }
+  .textos .entry:first-child > * { grid-column: 2; }
+  .textos .entry:first-child h3 { font-size: 1.75rem; line-height: 1.2; }
+}
+@media (min-width: 60.0625em) { .textos .entries { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ---------- Instagram: four recent posts. On the real site the feed plugin keeps the pictures on the site itself;
+   in this draft the tiles are stand-ins ---------- */
+.insta { row-gap: 2rem; padding-block: var(--sp-m); background: var(--sage-soft); }
+.insta-text p { max-width: 20em; }
+.insta-text a { text-decoration-color: currentColor; }
+.insta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); margin: 0; padding: 0; max-width: none; list-style: none; }
+.insta-grid a { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: var(--lm-cream); outline: 2px solid transparent; outline-offset: 3px; transition: outline-color 0.2s; }
+.insta-grid img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* the feed wears the page's grade; a tile pointed at or focused takes a green line and shows its own colours */
+.insta-grid a::before, .insta-grid a::after { transition: opacity 0.3s; }
+.insta-grid a:focus-visible { outline-color: var(--lm-green); }
+.insta-grid a:focus-visible::before, .insta-grid a:focus-visible::after { opacity: 0; }
+@media (hover: hover) {
+  .insta-grid a:hover { outline-color: var(--lm-green); }
+  .insta-grid a:hover::before, .insta-grid a:hover::after { opacity: 0; }
+}
+@media (min-width: 45em) {
+  .insta-text { grid-column: 2 / span 4; }
+  .insta-grid { grid-column: 6 / 14; }
+}
+@media (min-width: 60.0625em) { .insta-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .insta-grid a, .insta-grid a::before, .insta-grid a::after { transition: none; } }
+
+/* ---------- blog: the opening of an inner page ---------- */
+.page-open { position: relative; overflow: hidden; padding-block: 1.75rem 1.5rem; }
+.page-open > * { position: relative; z-index: 1; }
+/* the leaf at the opening's right edge, where a title never reaches */
+@media (min-width: 60.0625em) {
+  .page-open::after { content: ""; position: absolute; right: max(0.5rem, var(--edge) - 3rem); bottom: -5rem; height: 17rem; aspect-ratio: 302.6 / 630; background: url("../art/folha-sr.svg") center / contain no-repeat; rotate: 32deg; pointer-events: none; }
+}
+.page-open > * { max-width: none; }
+.page-open h1 { margin: 0; font-size: clamp(2.125rem, 1.2rem + 4.6vw, 4.5rem); line-height: 1.05; letter-spacing: -0.015em; }
+.page-open .reg { margin-top: 1.25rem; }
+.crumb { margin: 0 0 0.5rem; font-size: var(--t-small); }
+.crumb a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.post-open h1 { max-width: 21em; font-size: clamp(1.875rem, 1.25rem + 2.9vw, 3.375rem); line-height: 1.1; letter-spacing: -0.01em; }
+@media (min-width: 45em) {
+  /* the gaps give way on a short window, so the first text is on the first screen */
+  .page-open { padding-block: clamp(2.5rem, min(7vw, 9vh), 5.5rem) clamp(2rem, 7vh, var(--sp-s)); }
+  .page-open h1, .page-open .crumb { grid-column: 2 / span 10; }
+  .page-open .reg { margin-top: clamp(1.5rem, 6vh, var(--sp-s)); }
+}
+
+/* a service page: a photograph in the title band, with the brand's red shape behind it; from tablets up it hangs
+   into the band of facts below, as the opening's does on the home page (round 3) */
+.page-photo { position: relative; z-index: var(--z-photo); order: -1; grid-column: 1 / -1; height: clamp(11rem, 60vw, 42vh); height: clamp(11rem, 60vw, 42svh); margin: 0 0 calc(1.5rem + var(--lift)); overflow: hidden; border-radius: 0 0 var(--leaf-r) 0; background: var(--green-lift); box-shadow: 0 var(--lift) 0 var(--lm-red); }
+.page-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+.page-photo--botafogo img { object-position: 50% 16%; }
+.page-photo--leblon img { object-position: 50% 9%; }
+@media (max-width: 44.99em) { .page-open--photo { padding-top: 0; } }
+@media (min-width: 45em) {
+  .page-open--photo { overflow: visible; min-height: clamp(17rem, 31vw, 25rem); }
+  .page-open--photo::after { content: none; }
+  .page-open--photo h1 { grid-column: 2 / span 7; grid-row: 1; align-self: end; }
+  .page-open--photo .reg { grid-column: 2 / span 7; grid-row: 2; }
+  .page-photo { order: 0; grid-column: 10 / 14; grid-row: 1 / span 2; height: auto; margin: 0 0 calc(-1 * (var(--hang) + var(--sp-s))); border-radius: var(--leaf-r) 0; box-shadow: var(--lift) var(--lift) 0 var(--lm-red); }
+  .page-photo img { object-position: 50% 14%; }
+  .page-photo--botafogo img { object-position: 50% 20%; }
+  .page-photo--leblon img { object-position: 50% 10%; }
+}
+
+/* ---------- blog index: a contents page, by year ---------- */
+.ano { padding-top: clamp(2.5rem, 8vh, var(--sp-s)); }
+/* whatever follows the last year, the list keeps its distance from it */
+.ano + :not(.ano) { margin-top: var(--sp-m); }
+/* a list that ends the page closes with a rule and keeps a full step before the footer (it ended flush on it) */
+.ano:last-child { padding-bottom: var(--sp-m); }
+.ano:last-child .entry:last-child { border-bottom: var(--lm-hair) solid var(--lm-line); }
+/* the year is a step below the page title, at every width */
+.ano-n { margin: 0 0 1.25rem; font-size: clamp(2rem, 1.1rem + 4.2vw, 4rem); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: lining-nums; }
+.entries { display: grid; grid-template-columns: subgrid; margin: 0; padding: 0; max-width: none; list-style: none; }
+.entry { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; row-gap: 0.375rem; padding-block: 1.5rem 1.75rem; border-top: var(--lm-hair) solid var(--lm-line); }
+.entry > * { grid-column: 1 / -1; min-width: 0; }
+.entry-meta { margin: 0; max-width: none; font-size: var(--t-small); line-height: 1.6; color: var(--lm-text-soft); }
+.entry-meta span { text-transform: lowercase; }
+.entry-meta span::before { content: ", "; }
+.entry h3 { margin: -0.2em 0 0.25rem; max-width: 24em; font-size: clamp(1.375rem, 1.15rem + 1vw, 1.75rem); line-height: 1.2; }
+.entry h3 a { display: inline-block; max-width: 100%; padding-block: 0.45em; overflow-wrap: anywhere; text-decoration-color: transparent; transition: text-decoration-color 0.2s; }
+.entry h3 a:hover, .entry h3 a:focus-visible { text-decoration-color: var(--lm-accent); }
+.entry p:not(.entry-meta) { margin: 0; max-width: var(--lm-measure); }
+.entry--lead h3 { max-width: 19em; font-size: clamp(1.75rem, 1.1rem + 3vw, 3rem); line-height: 1.1; letter-spacing: -0.01em; }
+.entry--lead p:not(.entry-meta) { font-size: var(--t-large); line-height: 1.45; }
+/* a list of texts (the blog, and "more texts" under a post): each carries its own leaf cover, one of the six. On a phone it is a small tile beside the title, and a band over the first text of the blog (round 3). */
+.entries:not(.entries--stack) .entry::before { content: ""; grid-column: 1; grid-row: 1 / span 2; align-self: start; margin-top: 0.3rem; aspect-ratio: 1; border-radius: 1.125rem 0; background: var(--capa) center / cover no-repeat; }
+@media (max-width: 44.99em) {
+  /* the tile stands beside the date and the title only; her opening sentences run the full width under them
+     (they were set beside the tile too, in a column 262px wide on a 390px phone) */
+  .entries:not(.entries--stack) .entry { grid-template-columns: 4.5rem minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 1rem; }
+  .entries:not(.entries--stack) .entry-text { display: contents; }
+  .entries:not(.entries--stack) .entry-meta { grid-column: 2; grid-row: 1; }
+  .entries:not(.entries--stack) .entry h3 { grid-column: 2; grid-row: 2; align-self: start; min-width: 0; }
+  .entries:not(.entries--stack) .entry-text p { grid-column: 1 / -1; grid-row: 3; min-width: 0; }
+  .entries:not(.entries--stack) .entry--lead { grid-template-rows: none; }
+  .entries:not(.entries--stack) .entry--lead::before { grid-column: 1 / -1; grid-row: 1; margin: 0 0 0.75rem; aspect-ratio: 16 / 9; border-radius: var(--leaf-s) 0; }
+  .entries:not(.entries--stack) .entry--lead .entry-meta { grid-column: 1 / -1; grid-row: 2; }
+  .entries:not(.entries--stack) .entry--lead h3 { grid-column: 1 / -1; grid-row: 3; }
+  .entries:not(.entries--stack) .entry--lead .entry-text p { grid-row: 4; }
+}
+@media (min-width: 45em) {
+  .entry { padding-block: 1.75rem 2.25rem; }
+  /* the cover on the first three columns, the date over the title from the fifth (except on the home page, where the
+     three texts are cards) */
+  .entries:not(.entries--stack) .entry { grid-template-rows: auto 1fr; }
+  .entries:not(.entries--stack) .entry::before { grid-column: 1 / span 3; margin-top: 0; aspect-ratio: 3 / 2; border-radius: var(--leaf-s) 0; }
+  .entries:not(.entries--stack) .entry-meta { grid-column: 5 / -1; grid-row: 1; }
+  .entries:not(.entries--stack) .entry-text { grid-column: 5 / -1; grid-row: 2; }
+  .entries:not(.entries--stack) .entry h3 { margin-top: 0; }
+}
+
+/* ---------- blog post ---------- */
+/* (not ".post": WordPress puts that class on every article) */
+.post-wrap { row-gap: 2rem; padding-block: 1.75rem var(--sp-m); }
+.post-aside { font-size: var(--t-small); line-height: 1.6; }
+.post-meta { display: flex; flex-wrap: wrap; gap: 0.75rem 2.5rem; margin: 0; }
+.post-meta dt { color: var(--lm-text-soft); }
+.post-meta dd { margin: 0; }
+.post-meta a { display: inline-block; margin-block: -0.7em; padding-block: 0.7em; }
+/* on a phone the name is already in the line under the title */
+.post-by { display: none; }
+.toc { display: none; }
+
+/* one column, one right edge for text, headings, lists and pictures */
+.post-body { max-width: 40.375rem; font-size: 1.0625rem; line-height: 1.7; }
+.post-body > * { max-width: none; }
+/* The reading text. Ragged right on phones: a justified column that narrow opens rivers (measured, 6 Dec 2026).
+   Justified from tablets up (45em), where the column reaches its full width (the client's steer, 7 Dec 2026).
+   Lists, the opening paragraph and text beside a picture stay ragged at every width.
+   Portuguese hyphenation: none on a ragged column of full width; sparing on a phone, where long words leave deep gaps;
+   freer where the text is justified, so the word spaces stay even. */
+.post-body p, .post-body li {
+  hyphenate-limit-chars: 9 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4;
+  -webkit-hyphenate-limit-lines: 2; hyphenate-limit-lines: 2;
+}
+/* some posts carry stray inline margins from the editor: the page keeps one paragraph rhythm */
+.post-body p { margin: 0 0 1.25em !important; }
+.post-body p:empty, .post-body div:empty { display: none; }
+.post-body h2, .post-body h4 { margin: 2.25em 0 0.6em; font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.625rem); font-weight: 400; line-height: 1.2; text-wrap: balance; }
+.post-body h3 { margin: 1.75em 0 0.4em; font-size: var(--t-large); font-style: italic; line-height: 1.3; }
+.post-body h2 strong, .post-body h3 strong, .post-body h4 strong { font-weight: inherit; }
+.post-body > :first-child { margin-top: 0; }
+.post-body ul, .post-body ol { margin: 0 0 1.25em; padding-left: 1.2em; }
+.post-body li { margin-bottom: 0.5em; padding-left: 0.3em; }
+.post-body li::marker { color: var(--lm-green-70); }
+.post-body a { text-decoration-color: currentColor; overflow-wrap: anywhere; }
+
+/* pictures: never wider than their file (the page hands that width over as --w), never wider than the column.
+   A picture wide enough to fill the column fills it (the page marks it data-fill) */
+.post-body figure { margin: 2.5rem 0; }
+.post-body img, .post-body .wp-block-media-text__media img { max-width: min(100%, var(--w, 100%)); height: auto !important; }
+.post-body img[data-fill], .post-body .wp-block-gallery img { width: 100%; }
+/* the editor's black-and-white filter lives in a script the page does not load: the plain equivalent */
+.post-body [class*="wp-duotone-"] img { filter: grayscale(1); }
+.post-body figcaption { margin: 0.625rem 0 0; font-size: var(--t-small); line-height: 1.5; color: var(--lm-text-soft); }
+/* columns keep the widths she gave them from 782px up, the width at which WordPress itself sets them side by side;
+   below that they stack, and a tall picture in a stacked column stops short of a full screen */
+.post-body .wp-block-columns { display: flex; flex-direction: column; gap: 1.5rem var(--gap); margin: 2.5rem 0; }
+.post-body .wp-block-column { min-width: 0; }
+@media (max-width: 48.8125em) { .post-body .wp-block-column > figure > img[data-fill] { width: auto; max-height: 36rem; } }
+.post-body .wp-block-column > :first-child { margin-top: 0; }
+.post-body .wp-block-column > :last-child { margin-bottom: 0 !important; }
+/* a gallery is this stylesheet's own: the theme does not load WordPress's gallery styles (functions.php).
+   Two across; three or four from tablets up when she asks for more in the editor */
+.post-body .wp-block-gallery { display: grid; grid-template-columns: repeat(var(--gallery-cols, 2), minmax(0, 1fr)); gap: 0.75rem; align-items: start; }
+.post-body .wp-block-gallery.columns-1 { --gallery-cols: 1; }
+.post-body .wp-block-gallery > figcaption { grid-column: 1 / -1; margin-top: 0; }
+.post-body .wp-block-gallery figure { display: flex; flex-direction: column; margin: 0; }
+.post-body .wp-block-gallery.is-cropped img { flex: 1; aspect-ratio: 3 / 4; object-fit: cover; }
+/* a picture with text beside it: the picture at its own size, the text takes the rest */
+.post-body .wp-block-media-text { display: grid; grid-template-columns: minmax(0, 1fr) !important; gap: 1.5rem var(--gap); align-items: center; margin: 2.5rem 0; }
+.post-body .wp-block-media-text figure { margin: 0; }
+.post-body .wp-block-media-text__content > :last-child { margin-bottom: 0 !important; }
+/* WordPress adds its own styles for pictures, columns and a picture with text beside it. These hold the page's layout
+   against them (measured in a WordPress 7.1.5 test copy, 7 Dec 2026: wp/tests/layout.py):
+   a centred picture stays a plain block at the column's left edge, its caption under it at full width;
+   a picture set to the left or right floats only where the column is wide enough for text beside it;
+   a picture beside text keeps its own width; the text she aligns by hand keeps her alignment */
+.post-body .wp-block-image.aligncenter { display: block; margin-inline: 0; text-align: start; }
+.post-body .wp-block-image.aligncenter > figcaption { display: block; }
+.post-body .wp-block-image.alignleft, .post-body .wp-block-image.alignright { display: block; float: none; margin: 2.5rem 0; }
+.post-body .wp-block-image.alignleft > figcaption, .post-body .wp-block-image.alignright > figcaption { display: block; }
+.post-body .wp-block-media-text > .wp-block-media-text__content { padding: 0; }
+.post-body .wp-block-media-text__media img { width: var(--w, auto); }
+@media (max-width: 44.99em) {
+  .post-body .wp-block-media-text > .wp-block-media-text__media, .post-body .wp-block-media-text > .wp-block-media-text__content { grid-column: 1; grid-row: auto; }
+}
+.post-body .has-text-align-left { text-align: left; }
+.post-body .has-text-align-center { text-align: center; }
+.post-body .has-text-align-right { text-align: right; }
+/* editor blocks her texts do not use yet, so that a first use lands in the site's own look and rhythm
+   (the designer's choices, checked with a test post in the WordPress test copy, 7 Dec 2026: wp/tests/blocks.py) */
+.post-body > .wp-block-image:is(.alignleft, .alignright) + p, .post-body > .wp-block-image:is(.alignleft, .alignright) + p + p { text-align: start; -webkit-hyphens: manual; hyphens: manual; }
+.post-body :is(.wp-block-cover, .wp-block-details, .wp-block-buttons, .wp-block-group.has-background) { margin-block: 2rem; }
+.post-body .wp-block-group.has-background { padding: 1.25rem 1.5rem; }
+.post-body .wp-block-group.has-background > :last-child { margin-bottom: 0 !important; }
+.post-body .wp-block-separator { margin-block: 2.5rem; border: 0; border-top: var(--lm-hair) solid var(--lm-line); }
+.post-body .wp-block-pullquote { padding: 0.5rem 0; }
+.post-body .has-drop-cap:not(:focus)::first-letter { margin: 0.08em 0.1em 0 0; font-size: 3.6em; font-weight: 400; line-height: 0.8; }
+.post-body .wp-block-button__link { padding: 0.8em 1.4em; border: 1.5px solid var(--lm-green); border-radius: var(--lm-radius); background: var(--lm-green); color: var(--lm-cream); font-size: var(--t-text); line-height: 1.2; text-decoration: none; }
+.post-body .wp-block-button__link:hover { border-color: #0B4038; background: #0B4038; }
+.post-body .is-style-outline > .wp-block-button__link { background: transparent; color: var(--lm-green); }
+.post-body .is-style-outline > .wp-block-button__link:hover { background: var(--lm-green-12); }
+/* anything else the editor can add stays inside the column */
+.post-body iframe, .post-body video, .post-body embed, .post-body object { max-width: 100%; }
+.post-body iframe { width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; }
+.post-body table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+.post-body pre { max-width: 100%; overflow-x: auto; white-space: pre-wrap; }
+
+.post-note { margin-top: var(--sp-s); max-width: 40.375rem; padding-top: 1.25rem; border-top: var(--lm-hair) solid var(--lm-line); font-size: var(--t-small); line-height: 1.6; }
+.post-note p { margin: 0 0 0.5em; max-width: none; }
+/* no word is cut in two, on any screen (client, 9 Dec 2026, round 8): the posts were hyphenated on phones until then */
+
+@media (min-width: 45em) {
+  .post-wrap { padding-top: var(--sp-s); }
+  .post-by { display: block; }
+  .post-body { font-size: 1.1875rem; }
+  /* her opening paragraph, a size up */
+  .post-body > p:first-child { font-size: var(--t-large); line-height: 1.5; }
+  /* the picture's column never takes more than half: the text beside it always keeps room */
+  .post-body .wp-block-media-text { grid-template-columns: fit-content(50%) minmax(0, 1fr) !important; }
+  .post-body .wp-block-media-text.has-media-on-the-right { grid-template-columns: minmax(0, 1fr) fit-content(50%) !important; }
+  .post-body .wp-block-gallery:is(.columns-default, .columns-3) { --gallery-cols: 3; }
+  .post-body .wp-block-gallery:is(.columns-4, .columns-5, .columns-6, .columns-7, .columns-8) { --gallery-cols: 4; }
+  .post-body .wp-block-image.alignleft { float: left; max-width: 45%; margin: 0.4em var(--gap) 1rem 0; }
+  .post-body .wp-block-image.alignright { float: right; max-width: 45%; margin: 0.4em 0 1rem var(--gap); }
+}
+@media (min-width: 46.5em) {
+  /* justified from tablets up (744px), where the column beside the floating button's lane is 600px or more;
+     below that it stays ragged (at 720px the column is 580px and 3.9% of lines opened up, measured 7 Dec 2026).
+     Words of six letters or more, two before the hyphen, three after: measured over the 11 posts, 2% of lines
+     carry word spaces twice the natural width or more (8% with three letters before) */
+  /* round 8 (client, 9 Dec 2026): justified, and no word cut in two. The price is wider word spaces on some lines (measured, see the round 8 notes at the end) */
+  .post-body > p { text-align: justify; text-wrap: wrap; -webkit-hyphens: manual; hyphens: manual; }
+  .post-body > p:first-child { text-align: start; text-wrap: pretty; -webkit-hyphens: manual; hyphens: manual; }
+}
+/* a page of short paragraphs (the privacy policy) stays ragged at every width: justified, 12% of its lines opened up (measured 7 Dec 2026).
+   The client asked for justified blog text; this is not a blog text. */
+.post-body.is-ragged > p { text-align: start; text-wrap: pretty; -webkit-hyphens: manual; hyphens: manual; }
+@media (min-width: 48.875em) {
+  .post-body .wp-block-columns { flex-direction: row; }
+  .post-body .wp-block-column { flex: 1 1 0; }
+  .post-body .wp-block-column[style*="flex-basis"] { flex: 0 1 auto; }
+}
+@media (min-width: 72em) {
+  /* the side column: only where there is room for it beside a full line of text and the floating button's lane
+     (from 61em to 72em the column was 513 to 555px and the justified lines opened up: 8% loose, measured 7 Dec 2026) */
+  .post-aside { grid-column: 2 / span 4; grid-row: 1; align-self: start; }
+  /* it travels with the reader only when the whole of it fits the window (the script checks) */
+  .post-aside.is-sticky { position: sticky; top: calc(var(--wp-admin--admin-bar--height, 0px) + var(--head-h) + 2rem); }
+  .post-main { grid-column: 6 / 14; grid-row: 1; }
+  .post-meta { display: grid; gap: 0.875rem; }
+  .toc { display: block; margin-top: 1.5rem; padding-top: 1.25rem; border-top: var(--lm-hair) solid var(--lm-line); }
+  .toc h2 { margin: 0 0 0.25rem; font-size: var(--t-small); font-weight: 400; line-height: 1.6; color: var(--lm-text-soft); }
+  .toc ol { margin: 0; padding: 0; max-width: 17em; list-style: none; }
+  .toc a { display: flex; align-items: center; min-height: 2.75rem; padding-block: 0.4em; line-height: 1.4; text-decoration-color: transparent; }
+  .toc a:hover, .toc a:focus-visible { text-decoration-color: var(--lm-accent); }
+}
+@media (min-width: 77em) {
+  /* the text runs from the fifth column to the end of the eleventh: both its edges are column edges (at its own measure
+     it ended 48px short of one). Only from 77em, where those seven columns are wider than the measure: the justified
+     lines get tighter, never looser (lines with word spaces of twice the natural width or more, three posts, 7 Dec 2026:
+     4.3% before and 3.4% after at 1304px, 1.1% at 1440px; at 72em the seven columns are 606px and it was 5.8%) */
+  .post-main { grid-column: 6 / 13; }
+  .post-body, .post-note { max-width: none; }
+}
+
+/* who writes: the tinted band again, her portrait crossing its edge */
+.autora { row-gap: 1.75rem; padding-block: 0 var(--sp-m); background: var(--sage-soft); }
+.autora-photo { position: relative; z-index: var(--z-photo); width: min(60%, 14rem); aspect-ratio: 4 / 5; margin-top: calc(-1 * var(--rise)); overflow: hidden; border-radius: calc(var(--leaf-r) * 0.7) 0; background: var(--lm-cream); box-shadow: var(--lift) var(--lift) 0 var(--lm-red); }
+.autora-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.autora .statement { margin: 0 0 1.25rem; max-width: 19em; font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.125rem); font-style: italic; line-height: 1.2; text-wrap: balance; }
+.autora-text > p:not(.reg, .actions) { max-width: var(--lm-measure); }
+.autora .reg { margin-top: 1.25rem; }
+.autora .actions { margin-top: 1.75rem; }
+.autora .actions a:not(.lm-button) { text-decoration-color: currentColor; }
+.autora .aside-hint { margin: 1rem 0 0; }
+@media (max-width: 44.99em) { .autora .actions .lm-button { flex: 1 1 100%; } }
+@media (min-width: 45em) {
+  .autora { padding-top: var(--sp-m); }
+  .autora-photo { grid-column: 2 / span 4; grid-row: 1; align-self: start; width: auto; margin-top: calc(-1 * (var(--sp-m) + var(--rise))); }
+  .autora-text { grid-column: 6 / 14; grid-row: 1; }
+}
+@media (min-width: 60.0625em) { .autora-photo { grid-column: 2 / span 3; } }
+
+/* a page with nothing to list (not found, an empty search): the message and the ways out, on the text column,
+   the links at the pitch of every other list of links */
+.lost { padding-block: clamp(2.5rem, 8vh, var(--sp-s)) var(--sp-l); }
+.lost > p { margin: 0; }
+.lost > .large { margin-bottom: 1rem; }
+.lost .tap { display: flex; width: fit-content; }
+@media (min-width: 45em) { .lost > p { grid-column: 6 / 14; } }
+
+.mais { padding-block: var(--sp-m) var(--sp-l); }
+.mais .entries { margin-top: 1.5rem; }
+.mais .entries, .mais > p { grid-column: 2 / 14; }
+.mais > p { margin: 1.5rem 0 0; }
+.mais .entry:last-child { border-bottom: var(--lm-hair) solid var(--lm-line); }
+
+/* ---------- footer ---------- */
+.site-foot { padding-block: var(--sp-m) 2rem; font-size: var(--t-small); line-height: 1.6; }
+.foot-main { row-gap: 2.5rem; }
+.site-foot h2 { margin: 0 0 0.75rem; line-height: 1.4; }
+.site-foot ul { margin: 0; padding: 0; max-width: none; list-style: none; }
+/* the first column's lines stand on the rows of the link lists beside it (44px apart): its first line was 2px above theirs */
+.foot-a h2 { margin-bottom: 0.875rem; }
+.foot-a li + li { margin-top: 1.25rem; }
+.foot-b h2, .foot-c h2 { margin-bottom: 0.25rem; }
+.foot-base { row-gap: 0.5rem; margin-top: var(--sp-s); }
+.foot-base .reg { padding-top: 1.5rem; border-top: var(--lm-hair) solid var(--lm-green-70); }
+/* footer links carry no underline at rest (client, 7 Dec 2026); it shows on hover and keyboard focus, as in the header menu */
+.site-foot a { text-decoration-color: transparent; }
+.site-foot a:hover, .site-foot a:focus-visible { text-decoration-color: var(--lm-accent); }
+.legal { margin: 0; max-width: none; }
+/* the footer logo's ink starts on the page's left edge (since kit 3.0, 9 Dec 2026, the picture is cut to its ink: no air to take back).
+   Client, 8 Dec 2026: larger here too; it was 201px wide */
+.foot-logo picture { display: block; }
+.foot-logo img { display: block; width: 256px; max-width: 100%; height: auto; }
+/* the page ends with room for the button, so its last lines can be read clear of it */
+@media (max-width: 44.99em) { .site-foot { padding-bottom: calc(var(--wa-size) + 2.5rem); } }
+/* tablet: the wide footer folded in two rows, in reading order: the logo and where she sees patients, then the
+   contacts and the site's own links (these stood alone on a third row, and the footer took 1,205px at 768) */
+@media (min-width: 45em) {
+  .foot-logo, .foot-b { grid-column: 2 / span 6; }
+  .foot-a, .foot-c { grid-column: 8 / span 6; }
+}
+/* the site's links take two columns as soon as each is 10.5rem wide (never with enlarged text) */
+@media (min-width: 45em) and (max-width: 60em) {
+  .foot-c ul { columns: 10.5rem; column-gap: var(--gap); }
+  .foot-c li { break-inside: avoid; }
+}
+@media (min-width: 60.0625em) {
+  .foot-logo { grid-column: 2 / span 4; }
+  /* the copyright stands on the registration line's row, under the list that starts on the eighth column
+     (it sat alone a line below, on the first) */
+  .foot-base .reg { grid-row: 1; }
+  .foot-base .reg-in { font-size: clamp(0.65625rem, (7 * 100cqw - 5 * var(--gap)) / 12 / 28.8, var(--t-small)); }   /* seven of the twelve columns: it ends before the copyright with text at 200% */
+  .foot-base .legal { grid-column: 9 / 14; grid-row: 1; align-self: end; }
+  .foot-a { grid-column: 6 / span 3; }
+  .foot-b { grid-column: 9 / span 3; }
+  .foot-c { grid-column: 12 / span 2; }
+}
+
+/* ---------- the floating button's lane ----------
+   What keeps out of it (these rules come last, so that no margin set above undoes them).
+   Phones and tablets, where these blocks run to the edge of the text column: */
+@media (max-width: 60em) { .agendar-cta { margin-inline-end: var(--wa-inset); } }
+/* the questions reach the page's right edge at every width below 44rem of column, so they keep out of the lane at every width */
+.faq-list { margin-inline-end: var(--wa-inset); }
+/* (from 60.0625em the list ends a whole column before the page's right edge, which is clear of the lane at every such width) */
+@media (min-width: 60.0625em) { .faq-list { margin-inline-end: 0; } }
+@media (max-width: 44.99em) { .post-note, .autora .actions { margin-inline-end: var(--wa-inset); } }
+/* the reviews' arrows and the link to the blog stand at the page's right edge, where the button passes as the page scrolls */
+.vozes-nav, .textos .c-head p { margin-inline-end: var(--wa-inset); }
+/* the facts' answers, now that they may run to the page's right edge on a tablet: they stop at the lane */
+@media (max-width: 44.99em) { .fatos dd { max-width: min(22em, 100% - var(--wa-inset)); } }
+/* a blog text, from tablets up: the whole reading column, so no line of it passes under the button */
+@media (min-width: 45em) { .post-main { margin-inline-end: var(--wa-inset); } }
+/* (from 77em the text ends a whole column before the page's right edge, clear of the lane, as the questions do) */
+@media (min-width: 77em) { .post-main { margin-inline-end: 0; } }
+
+/* ---------- draft only ---------- */
+.draft-note { margin: 0; max-width: none; padding: 0.75rem max(var(--gutter), var(--wa-lane)) 0.75rem var(--gutter); background: var(--lm-white); color: var(--lm-green); font: 400 0.8125rem/1.5 var(--lm-font-ui); }
+
+/* ---------- Round 4: the same page, drawn finer ----------
+   Client, 8 Dec 2026: "the design overall is great", and the question whether it can be more sophisticated.
+   The designer's answer keeps every colour, shape and photograph of round 3 and refines how they are drawn:
+   line icons without their white discs, hairlines where facts are listed, the button and the arrows cut with
+   the leaf's corner, one quotation mark for the whole row of reviews, and the sprig tone on tone behind the dark band. */
+:root { --rule: rgb(2 48 42 / 0.28); --rule-light: rgb(247 243 233 / 0.24); --leaf-b: 0.875rem; }
+::selection { background: var(--peach); color: var(--lm-green); }
+
+/* the sprig, one tone from the green, behind the words of the dark band
+   (a paper grain under every colour was tried and taken out: tiled over whole bands it made the page slow to paint) */
+.sobre { background-image: url("../art/sprig-tom.svg"); background-repeat: no-repeat; background-size: auto min(34rem, 125%); background-position: right -5rem bottom -6rem; }
+@media (min-width: 60.0625em) { .sobre { background-size: auto min(46rem, 132%); background-position: right max(-3rem, 50% - 46rem) bottom -8rem; } }
+
+/* icons: the line alone */
+.ico { stroke-width: 1.3; }
+.fatos { row-gap: 1.75rem; }
+.fatos > div { min-height: 0; padding: 1rem 0 0; border-top: var(--lm-hair) solid var(--rule); }
+.fatos dt { display: flex; align-items: center; gap: 0.625rem; }
+.fatos .ico { position: static; flex: none; width: 1.5rem; height: 1.5rem; padding: 0; border-radius: 0; background: none; }
+.fatos dd { margin-top: 0.375rem; }
+.place h3 { gap: 0.5rem 0.625rem; }
+.place .ico { width: 1.5rem; height: 1.5rem; padding: 0; border-radius: 0; background: none; color: inherit; }
+
+/* the opening: the sentence under the headline in the italic, and the identification line under a hairline, as in the footer */
+.opening .lede { font-style: italic; }
+.opening .reg { padding-top: 0.875rem; border-top: var(--lm-hair) solid var(--rule-light); }
+
+/* the leaf's corner on what is pressed */
+.lm-button { border-radius: var(--leaf-b) 0; letter-spacing: 0.01em; transition: background-color 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease); }
+.vozes-nav button { border-radius: 0.75rem 0; }
+.wa-float { border-radius: 1.25rem 0; }
+.wa-label { border-radius: 0.75rem 0; }
+
+/* the three principles as a list under hairlines */
+.pilar + .pilar { padding-top: 1.5rem; border-top: var(--lm-hair) solid var(--lm-line); }
+.pilar + .pilar::before { top: 1.55rem; }
+
+/* reviews: one quotation mark opens the row; each card closes with a short red line over its date */
+.vozes-head > div:first-child::before { content: "\201C"; display: block; height: 0.5em; margin-left: -0.03em; font-size: clamp(4.5rem, 3rem + 5vw, 6.5rem); line-height: 1; color: var(--lm-red); }
+.voz { padding: 1.5rem 1.5rem 1.25rem; }
+.voz blockquote::before { content: none; }
+.voz-meta { margin-top: 1rem; }
+.voz-meta::before { content: ""; display: block; width: 1.75rem; margin-bottom: 0.625rem; border-top: 1.5px solid var(--lm-red); }
+@media (prefers-reduced-motion: reduce) { .lm-button { transition: none; } }
+
+/* WordPress only, while the texts are being edited (Aparência > Personalizar > Textos do site): the pencil of a button's
+   text hangs from the button's corner; a centred button would otherwise centre it over its own words */
+.customize-partial-edit-shortcuts-shown .lm-button { position: relative; }
+.lm-button > .customize-partial-edit-shortcut { top: 0; left: 0; }
+
+/* ---------- Direction C, 8 Dec 2026 ----------
+   The user, after three studies (study-premium/ a, b, c): the dark top with the leaf in tones of the green behind the
+   words, the blush for booking as the one tinted band, the small leaves in one colour ("monochrome looks more
+   sophisticated"), and the whole more high end. From the research on high-end practices: one sentence, one image, one
+   quiet action; one muted accent, used rarely; lists on hairlines, not cards. Then (the user, the same day): the space
+   between blocks was too much where two sections share a ground, and inside the opening; one ground gets one step.
+   Colours, sizes and the order of the bands are mine; the words are unchanged.
+   Bands on the home page: deep (opening and facts, one block), cream, deep ("Quem vai atender você"), cream, blush
+   (booking), cream, deep (footer). The terracotta stays in the logo and the map's two pins. */
+:root {
+  --stone: #E9E3D3;
+  --lift: 0rem;          /* no colour shape behind a photograph, and no room kept for one */
+  --sea: #DADCD2;        /* the map's water: the kit's panel grey-green (img/mapa-zona-sul.svg, _build/build_map.py) */
+  --lm-accent: color-mix(in srgb, currentColor 42%, transparent);   /* links underlined in their own colour, softened */
+}
+@media (min-width: 60.0625em) { :root { --sp-m: clamp(6rem, 10vw, 9rem); } }
+
+/* type: the headline a little tighter; labels in the italic, in sentence case (Lora has no true small capitals) */
+.opening h1 { letter-spacing: -0.03em; }
+.lm-button { box-shadow: none; letter-spacing: 0.01em; }
+.fatos dt, .pairs dt, .lm-label { font-size: 1rem; font-weight: 400; font-style: italic; letter-spacing: 0; text-transform: none; line-height: 1.55; color: var(--lm-text-soft); }
+.pairs dt { padding-top: 0; }
+.fatos dd { font-size: 1rem; line-height: 1.55; }
+.fatos .ico, .place .ico { display: none; }
+
+/* the top: the leaf in tones of the green behind the words; the facts in the same dark block, close under it */
+.opening { background: var(--lm-green) url("../art/folha-tom-verde.svg") no-repeat; background-size: auto max(135%, 62rem); background-position: left -7rem top -3rem; }
+.page-open::after { background-image: url("../art/folha-tom-verde.svg"); }
+.facts { padding-top: 1.5rem; background: var(--lm-green); color: var(--lm-cream); --rule: rgb(247 243 233 / 0.26); }
+.facts a { color: var(--lm-cream); }
+.facts :focus-visible { outline-color: var(--lm-cream); }
+.facts dt, .lm-dark .lm-label { color: rgb(247 243 233 / 0.72); }
+@media (min-width: 45em), (min-width: 30em) and (max-height: 30em) {
+  .opening { min-height: 0; }                  /* the facts follow in the same dark: no screen to fill, no empty middle */
+  .opening-main { padding-bottom: 3.5rem; }
+}
+
+/* photographs: the leaf corner stays, the colour shape goes; the two on the cream printed a touch darker, so their white
+   window does not melt into the page */
+.opening-photo, .abordagem-photo, .sobre-photo, .primeira-photo, .page-photo, .autora-photo { box-shadow: none; }
+.abordagem-photo img, .primeira-photo img { filter: brightness(0.94); }
+
+/* the small leaves in one ink */
+.pilar::before { background-image: url("../art/folha-m-verde.svg"); }
+.faq::before { background-image: url("../art/folha-tom-pedra.svg"); }
+
+/* reviews: quotations on hairlines, not cards; the marks in the green tint */
+.vozes { background: var(--lm-cream); }
+.voz { padding: 0.25rem 1.5rem 0.25rem 1.75rem; border-radius: 0; border-left: var(--lm-hair) solid var(--lm-line); background: none; }
+.voz-meta::before { border-color: var(--lm-green-45); }
+.vozes-head > div:first-child::before { color: var(--lm-green-45); }
+
+/* places: a list on hairlines, not filled cards */
+.place, .place--online, .place--en { padding: 1.5rem 0 0.5rem; border-radius: 0; border-top: var(--lm-hair) solid var(--lm-line); background: none; color: var(--lm-green); }
+.place--en { padding-bottom: 0; }
+.place--en a { color: var(--lm-green); }
+.place h3 { font-size: 1.625rem; }
+
+/* the first appointment and Instagram on the cream; booking on the blush, the one tinted band */
+.primeira, .insta { background: var(--lm-cream); }
+.agendar { background: var(--blush); }
+.agendar::before { background-image: url("../art/folha-tom-blush.svg"); }
+.agendar::after { background-image: url("../art/folha-m-blush.svg"); }
+/* on a post, "Quem escreve" carries the booking button: the same blush. Soft text on the blush is set in the green (the
+   soft green measures 4.2:1 there, under the 4.5 that small text needs) */
+.autora { background: var(--blush); }
+.agendar, .autora { --lm-text-soft: var(--lm-green); }
+
+/* one ground, one step: where two sections stand on the same ground the space between them is one step, not two; where
+   a hairline divides them, a smaller step on each side of it */
+.abordagem + .vozes { padding-top: 0; }
+:is(.atendimento, .textos, .ano):has(+ :is(.primeira, .insta)) { padding-bottom: var(--sp-s); }
+:is(.atendimento, .textos, .ano) + :is(.primeira, .insta) { margin-top: 0; padding-top: var(--sp-s); border-top: var(--lm-hair) solid var(--lm-line); }
+/* a post ends like the home page: one step before the footer, not the large step */
+.mais { padding-bottom: var(--sp-m); }
+
+/* the Instagram tiles in the page's colours (grey under the grade); a tile pointed at or focused shows its own */
+.insta-grid img { filter: grayscale(1); transition: filter 0.3s; }
+.insta-grid a:focus-visible img { filter: none; }
+@media (hover: hover) { .insta-grid a:hover img { filter: none; } }
+@media (prefers-reduced-motion: reduce) { .insta-grid img { transition: none; } }
+
+/* the footer closes the page as the opening begins it: the same leaf, in tones, behind */
+.site-foot { background: var(--lm-green) url("../art/folha-tom-verde.svg") no-repeat; background-size: auto 40rem; background-position: right -11rem bottom -13rem; }
+
+/* ---------- Round 7, 9 Dec 2026 (client) ---------- */
+/* Justified text beyond the blog: her bio ("she wanted the text justified"), and the other running texts whose lines
+   are long enough to carry it. Measured with the text as it stands (a line counts as open when its word spaces are twice
+   their natural width or more): the bio has none from 60em up (18% at 768px, where it stays ragged); the three service
+   pages have none from 60em, but one line on the online page at 1024 and 1280px; the answers under "Perguntas frequentes"
+   have none from 75em. Left ragged on purpose, where justifying opened 14% to 54% of the lines: the three pillars, the
+   English note, the short lines of the opening and the policy page (12%, measured 7 Dec). */
+@media (min-width: 60.0625em) {
+  .sobre-text > p:not(.statement),
+  .page-open--photo ~ .post-wrap .post-body.is-ragged > p {
+    text-align: justify; text-wrap: wrap; -webkit-hyphens: manual; hyphens: manual;
+  }
+}
+@media (min-width: 75em) {
+  .qa > p {
+    text-align: justify; text-wrap: wrap; -webkit-hyphens: manual; hyphens: manual;
+  }
+}
+
+/* A little more colour, not too much (client, 9 Dec 2026; the choices are the designer's). Direction C stays: dark top,
+   cream body, one blush band for booking. Added: the patients' reviews stand on the kit's soft sage, the page's second
+   tinted band (one in each half of the page); the kit's terracotta comes back in two small marks there, the quotation
+   mark and the short rule over each date; two of the three blog covers stand on blush and soft sage (art/capa-*.svg);
+   and the map's water is the same soft sage. Small leaves stay in one colour, and the photographs stay without blocks. */
+/* (the map's water was the soft sage here from round 7 until 9 Dec 2026; the user: back to "the more muted green we had",
+   so --sea is direction C's #DADCD2 again, set above) */
+.vozes { background: var(--sage-soft); --lm-text-soft: var(--lm-green); --lm-line: rgb(2 48 42 / 0.28); }   /* the soft green measures 4.2:1 on the sage */
+.abordagem + .vozes { padding-top: max(3.5rem, 0.7 * var(--sp-m)); }   /* its own ground again, so its own step: a shorter one, the band is a strip */
+.vozes-head > div:first-child::before { color: var(--lm-red); }
+.voz-meta::before { border-color: var(--lm-red); }
+
+/* ---------- Round 8, 9 Dec 2026 (client) ---------- */
+/* Header ("center her name and logo lockup with the nav buttons"). Until now the name and the menu's words shared a
+   baseline; with the name set larger, its middle stood about 5px above the middle of the words and of the button. Now
+   the middles meet (a word's middle taken 0.3 em above its baseline, between the x-height's and the capitals'): in the
+   picture the name's middle stands 4.73% of the height above the picture's own, so the logo comes down by that much,
+   and the bar keeps room under the sprig. Nothing moves inside the lockup (build_logo.py is as it was). */
+.site-head .lm-logo { translate: 0 calc(4.73% + 0.03rem); }
+.nav-row, .head-cta, .nav-more summary { translate: none; }
+@media (min-width: 60.0625em) {
+  .site-head .lm-logo { translate: 0 calc(4.73% + 0.03rem); }
+  .nav-row, .head-cta, .nav-more summary { translate: none; }
+  .head-in { padding-block: 0.25rem 0.625rem; }
+}
+@media (max-height: 30em) { .head-in { padding-block: 0.25rem 0.5rem; } }
+
+/* The identification line at the top of a page, larger (client). Where its column is 462px or wider (laptops and
+   desktops, tablets on their side) it stays on one row and grows from 15px to as much as 18px. In a narrower column one
+   row cannot be larger than it was (about 12px on a 390px phone: the row is 28.8 em long), so there it takes two rows at
+   15 to 17px: the name and the title, then the CRM (the dot that would lead the second row is cut off by the rule on
+   .reg, as on the narrowest phones before). */
+.opening .reg-in, .page-open .reg-in { font-size: 1rem; font-size: clamp(0.875rem, 100cqw / 18.6, 1.0625rem); }
+@container (min-width: 28.9rem) {
+  .opening .reg-in, .page-open .reg-in { font-size: clamp(1rem, 100cqw / 28.8, 1.125rem); }
+}
+
+/* Reviews, the two sizes closer (client): a short review was 21 to 23px against 15px for the others; now 18px against
+   16px, the short ones still in the italic. */
+.voz blockquote p { font-size: 1rem; line-height: 1.6; }
+.voz.voz-curta blockquote p { font-size: 1.125rem; line-height: 1.5; }
+
+/* The booking band (client: the blush felt out of place there). It stands on the deep green, like the top of the page,
+   with the cream button. The blush keeps one small block on the home page, the note in English (below), and the
+   "Quem escreve" block of a post.
+   The colours in this part can be set in WordPress (Personalizar > Aparência do site, inc/look.php): each choice is a
+   class on <html>, and with no class the page is as the designer set it. */
+.agendar { background: var(--lm-green); color: var(--lm-cream); --lm-text-soft: rgb(247 243 233 / 0.78); }
+.agendar a:not(.lm-button) { color: var(--lm-cream); }
+.agendar :focus-visible { outline-color: var(--lm-cream); }
+.agendar .lm-button { border-color: var(--lm-cream); background: var(--lm-cream); color: var(--lm-green); }
+.agendar .lm-button:hover { border-color: var(--lm-white); background: var(--lm-white); }
+.agendar::before { background-image: url("../art/folha-tom-verde.svg"); }
+.agendar::after { background-image: url("../art/folha-m-creme.svg"); }
+:is(html.lm-agendar-salvia, html.lm-agendar-blush) .agendar { color: var(--lm-green); --lm-text-soft: var(--lm-green); }
+:is(html.lm-agendar-salvia, html.lm-agendar-blush) .agendar a:not(.lm-button) { color: var(--lm-green); }
+:is(html.lm-agendar-salvia, html.lm-agendar-blush) .agendar :focus-visible { outline-color: var(--lm-green); }
+:is(html.lm-agendar-salvia, html.lm-agendar-blush) .agendar .lm-button { border-color: var(--lm-green); background: var(--lm-green); color: var(--lm-cream); }
+:is(html.lm-agendar-salvia, html.lm-agendar-blush) .agendar .lm-button:hover { border-color: var(--green-lift); background: var(--green-lift); }
+html.lm-agendar-salvia .agendar { background: var(--sage-soft); }
+html.lm-agendar-salvia .agendar::before { background-image: url("../art/folha-tom-salvia.svg"); }
+html.lm-agendar-salvia .agendar::after { background-image: url("../art/folha-m-salvia.svg"); }
+html.lm-agendar-blush .agendar { background: var(--blush); }
+html.lm-agendar-blush .agendar::before { background-image: url("../art/folha-tom-blush.svg"); }
+html.lm-agendar-blush .agendar::after { background-image: url("../art/folha-m-blush.svg"); }
+
+/* the reviews band: soft sage as set in round 7, or the blush */
+html.lm-vozes-blush .vozes { background: var(--blush); }
+
+/* the note in English: the home page's blush block. A tile with the leaf's corners, so that "English" in the menu lands
+   on something that reads as its own place. Its padding is the 1.5rem the heading's width already allowed for, so the
+   two paragraphs start on the second and third columns of the places above again. */
+.place--en { padding: 1.5rem; border-top: 0; border-radius: var(--leaf-s) 0; background: var(--blush); }
+@media (min-width: 45em) {
+  .place--en { padding-block: 1.75rem; }
+  /* inside the tile the three parts keep the three columns of the places above: the heading gives up the tile's left
+     padding, the last paragraph its right padding */
+  .place--en h3 { flex-basis: calc((100% + 3rem + var(--gap)) / 3 - var(--gap) - 1.5rem); }
+  .place--en .place-text { grid-template-columns: calc((100% + 1.5rem - var(--gap)) / 2) minmax(0, 1fr); }
+}
+html.lm-english-plain .place--en h3 { flex-basis: calc((100% + var(--gap)) / 3 - var(--gap)); }
+html.lm-english-plain .place--en .place-text { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html.lm-english-salvia .place--en { background: var(--sage-soft); }
+html.lm-english-plain .place--en { padding: 1.5rem 0 0; border-top: var(--lm-hair) solid var(--lm-line); border-radius: 0; background: none; }
+
+/* The note in English, smaller and more compact (the user, 9 Dec 2026). Sizes mine: the small text size, a heading one
+   step over it, a third less padding. From 45em the side padding stays 1.5rem, because the column sums above count on
+   it, and the heading sits on the first line of the text instead of the middle of the tile. */
+.place--en { padding: 1rem 1.25rem; font-size: var(--t-small); line-height: 1.5; }
+.place--en h3 { margin-bottom: 0.375rem; font-size: 1.1875rem; line-height: 1.3; }
+.place--en p { max-width: 27em; }
+.place--en p + p { margin-top: 0.375rem; }
+@media (min-width: 45em) {
+  .place--en { align-items: baseline; padding: 1rem 1.5rem; }
+  .place--en h3 { margin-bottom: 0; }
+  .place--en p + p { margin-top: 0; }
+}
+html.lm-english-plain .place--en { padding: 1rem 0 0; }
+
+/* The WhatsApp button (client: "orange or blush and larger"): the kit's terracotta with the mark in cream (3.5:1, a
+   graphic needs 3:1), and larger: 72px on phones (it was 64), 84px from tablets up (it was 72). Every block that keeps
+   out of its lane follows --wa-size. */
+:root {
+  --wa-size: min(4.5rem, 80px);
+  --wa-bg: var(--lm-red); --wa-bg-over: #B9502F; --wa-ink: var(--lm-cream); --wa-edge: var(--lm-red);
+}
+@media (min-width: 45em) { :root { --wa-size: min(5.25rem, 92px); } }
+@media (max-height: 22em) { :root { --wa-size: min(3.5rem, 64px); } }
+html.lm-wa-normal { --wa-size: min(4rem, 72px); }
+html.lm-wa-maior { --wa-size: min(5rem, 88px); }
+@media (min-width: 45em) {
+  html.lm-wa-normal { --wa-size: min(4.5rem, 80px); }
+  html.lm-wa-maior { --wa-size: min(6rem, 104px); }
+}
+@media (max-height: 22em) { html.lm-wa-normal, html.lm-wa-maior { --wa-size: min(3.5rem, 64px); } }
+html.lm-wa-blush { --wa-bg: var(--blush); --wa-bg-over: #E7C6B5; --wa-ink: var(--lm-green); --wa-edge: var(--lm-green); }
+html.lm-wa-verde { --wa-bg: var(--lm-green); --wa-bg-over: var(--green-lift); --wa-ink: var(--lm-cream); --wa-edge: var(--lm-cream); }
+.wa-float.wa-float { color: var(--wa-ink); }   /* twice: the link colour of the page would win over one class */
+.wa-mark { border-color: var(--wa-edge); background: var(--wa-bg); }
+.wa-label { color: var(--lm-cream); }
+@media (hover: hover) { .wa-float:hover .wa-mark { background: var(--wa-bg-over); } }
+
+/* the identification line and the justified text as they were, when WordPress says so */
+html.lm-id-normal :is(.opening, .page-open) .reg-in { font-size: clamp(0.65625rem, (100vw - 2.5rem) / 28.8, var(--t-small)); font-size: clamp(0.65625rem, 100cqw / 28.8, var(--t-small)); }
+html.lm-ragged .post-body > p, html.lm-ragged .page-open--photo ~ .post-wrap .post-body.is-ragged > p, html.lm-ragged .sobre-text > p:not(.statement), html.lm-ragged .qa > p { text-align: start; text-wrap: pretty; }
+
+/* ---------- print ---------- */
+@media print {
+  :root { --sp-s: 1.25rem; --sp-m: 2rem; --sp-l: 2.5rem; --hang: 0px; --rise: 0px; }
+  body, .lm-dark, .opening, .facts, .vozes, .voz, .place, .primeira, .agendar, .insta, .autora { background: #fff !important; color: #000 !important; }
+  .opening-photo, .abordagem-photo, .sobre-photo, .primeira-photo, .autora-photo, .page-photo { box-shadow: none !important; }
+  .agendar::before, .agendar::after, .faq::before, .page-open::after, .entry::before { display: none !important; }
+  a, .lm-dark a { color: #000 !important; }
+  .lm-button { border-color: #000 !important; background: transparent !important; }
+  .site-head { position: static; }
+  .skip, .wa-float, .draft-note, .site-head nav, .nav-more, .head-cta, .actions, .aside-hint, .form, .foot-c, .insta, .toc, .crumb, .mais { display: none !important; }
+  .opening { min-height: 0; }
+  .sobre-photo, .autora-photo { margin-top: 0; }
+  .post-aside, .post-aside.is-sticky { position: static; }
+  .post-body img { width: auto !important; max-height: 18cm; }
+  .graded::before, .graded::after { display: none; }
+  .opening-photo img { animation: none; }
+  figure, li, .pairs > div, .places > div { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  .ph::after { display: none; }
+}
